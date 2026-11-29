@@ -2863,3 +2863,9 @@ Build 81.
   views show terminal push failures and account ban expiry accurately.
 - **Builds:** run Android debug builds without a release signing key and verify
   the source commit matches the GitHub release tag before building its APK.
+
+## Unreleased
+
+- **Admin console:** the macOS shortcut opens a dedicated Chrome window. Use
+  **Выйти из консоли** in the sidebar to close the window and stop the local
+  servers. See the [console launcher instructions](console/README.md#macos-shortcut).

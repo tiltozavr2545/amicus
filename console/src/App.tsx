@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Navigate,
   NavLink,
@@ -23,6 +23,32 @@ function ScrollToTop() {
     window.scrollTo(0, 0);
   }, [pathname]);
   return null;
+}
+
+function ExitConsole() {
+  const [closing, setClosing] = useState(false);
+  const [error, setError] = useState('');
+
+  async function exit() {
+    setClosing(true);
+    setError('');
+    try {
+      const response = await fetch('/api/exit', { method: 'POST' });
+      if (!response.ok) throw new Error();
+    } catch {
+      setError('Не удалось закрыть консоль. Попробуй ещё раз.');
+      setClosing(false);
+    }
+  }
+
+  return (
+    <div className="console-exit">
+      <button type="button" onClick={exit} disabled={closing}>
+        {closing ? 'Закрываем консоль…' : 'Выйти из консоли'}
+      </button>
+      {error && <p role="alert">{error}</p>}
+    </div>
+  );
 }
 
 export function App() {
@@ -54,7 +80,12 @@ export function App() {
             <NavLink to="/broadcast">Рассылки</NavLink>
           </div>
         </nav>
-        <div className="local-status">Локальная консоль</div>
+        <div className="sidebar-footer">
+          <div className="local-status">Локальная консоль</div>
+          {import.meta.env.VITE_AMICUS_CONSOLE_LAUNCHER === '1' && (
+            <ExitConsole />
+          )}
+        </div>
       </aside>
       <main className="content" id="workspace" tabIndex={-1}>
         <ScrollToTop />

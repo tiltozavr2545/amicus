@@ -16,11 +16,37 @@ The schema and client documentation start at [docs/README.md](../docs/README.md)
 cd console
 npm ci
 cp .env.example .env   # fill in SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY
+```
+
+### Terminal
+
+Run the development command from `console/`.
+
+```bash
 npm run dev
 ```
 
 This starts two processes: the API on `127.0.0.1:5174` and Vite on
-`127.0.0.1:5173`. Work with the second one; it proxies the first.
+`127.0.0.1:5173`. Open `http://127.0.0.1:5173` in your browser. Closing the
+tab leaves the servers running. Press `Ctrl+C` in the terminal to stop them.
+
+### macOS shortcut
+
+With Google Chrome installed in `/Applications`, open the **Amicus Console**
+shortcut. You can also run the launcher from the repository root.
+
+```bash
+/bin/zsh console/scripts/launch-macos.zsh
+```
+
+The launcher opens a dedicated Chrome window with its own browser profile.
+Click **Выйти из консоли** at the bottom of the sidebar to stop the local API
+and Vite and close the console window. Other browser windows stay open.
+
+For a local `.app` shortcut, point the bundle executable to the launcher
+with `exec /bin/zsh` and the absolute path to `console/scripts/launch-macos.zsh`.
+If port `5173` is occupied by a terminal launch, stop it first. Launcher logs
+are in `~/Library/Logs/Amicus Console/console.log`.
 
 ## Using the console
 
@@ -222,6 +248,7 @@ server/            local API; the only place that has service_role
   *.test.ts        tests (node --test via tsx)
 shared/types.ts    contract between the server and the frontend
 src/               React app (Vite)
+scripts/           macOS launcher for the console window and local servers
 drafts.json        news drafts, not in the repository
 news-staging/      bytes picked in the composer that haven't become a post yet,
                    also not in the repository
