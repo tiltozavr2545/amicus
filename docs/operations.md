@@ -107,8 +107,9 @@ truth is Play Console and Firebase, not git.
 
 ## Release
 
-The current candidate is **0.19.4+81** in `app/pubspec.yaml`. See
-[the changelog](../CHANGELOG.md#0194) for the mobile and local console changes.
+The current candidate is **0.20.0+82** in `app/pubspec.yaml`. See
+[the changelog](../CHANGELOG.md#0200) for the mobile and local console changes.
+The app deployment workflows do not apply database migrations.
 
 For Android, send `develop` to `main` through a pull request and merge after
 the checks pass. Synchronize `develop` from the merged `main` and push the
@@ -148,6 +149,10 @@ Production also recorded `20261123000000` on 2026-11-23. It adds
 caller-scoped group-room retry tokens, atomic content moderation with its
 notification, and server-side news engagement counts.
 
+On 2026-12-02, production recorded `20261202000000` for one-time connection QR
+codes. Authenticated checks confirmed issuing and redeeming codes, expiration,
+block handling, and ordinary invitations after the migration was applied.
+
 Deploy the updated `send-push` separately to activate retries in production.
 The migration preserves the previous sender's claim RPC during the rollout.
 The new sender records accepted and expired registrations on partial
@@ -162,6 +167,56 @@ Use [Broadcasts and News in the local console](../console/README.md#using-the-co
 for update notices and feed announcements. Before sending an update notice,
 wait for the audience estimate for the selected build and check that the build
 is available in the intended channel. The SQL examples below are a fallback.
+
+### Google Play store listing
+
+Open **Grow users → Store presence → Main store listing** in Play Console
+and select the English listing. Paste the following fields.
+
+**App name**
+
+```text
+Amicus
+```
+
+**Short description**
+
+```text
+A private feed and chats for the people you actually know
+```
+
+**Full description**
+
+```text
+Amicus is a private social feed for the people you know. Share a photo from your weekend, catch up with friends, or make plans in a private chat.
+
+Connect in person by showing or scanning a one-time QR code. You can also exchange an invite code or send a connection request to someone in a room you share.
+
+• Share posts with up to 20 photos or videos. Choose whether all your Connections or only your favorites can see a post.
+• Catch up in a chronological feed, react to posts and join threaded conversations in the comments.
+• Start a private chat or group room, share photos and videos, and reply to specific messages.
+• Create a profile with a photo gallery and save unfinished posts as drafts.
+• Mark favorites, mute or block people, and choose which notifications you receive.
+
+Available in English and Russian, with light and dark themes.
+```
+
+Under **Graphics**, upload these assets.
+
+| Play Console field | File | Dimensions |
+| --- | --- | --- |
+| App icon | [Amicus-Play-icon.png](google-play/Amicus-Play-icon.png) | 512 × 512 |
+| Feature graphic | [Amicus-Feature-Graphic.png](google-play/Amicus-Feature-Graphic.png) | 1024 × 500 |
+| Phone screenshots | [01–05 in order](google-play/phone-screenshots/) | 1080 × 1920 each |
+
+The screenshots show the 0.20.0 interface with fictional accounts and posts.
+The QR shown in the screenshots is sample data. The lake photograph and
+portraits were generated for the screenshots.
+
+Save the listing, then open **Publishing overview → Send for review**. If
+**Managed publishing** is enabled, select **Publish changes** after approval.
+[Google Play asset requirements](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en)
+and [publication steps](https://support.google.com/googleplay/android-developer/answer/9859654?hl=en).
 
 ### GitHub APK and iOS channels
 

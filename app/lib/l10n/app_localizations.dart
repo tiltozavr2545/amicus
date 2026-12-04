@@ -308,6 +308,126 @@ abstract class AppLocalizations {
   /// **'Invite'**
   String get inviteSectionTitle;
 
+  /// No description provided for @qrConnectionsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect by QR code'**
+  String get qrConnectionsTooltip;
+
+  /// No description provided for @qrShowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show QR code'**
+  String get qrShowTitle;
+
+  /// No description provided for @qrScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get qrScanTitle;
+
+  /// No description provided for @qrShowInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the other person to scan this code in Amicus to connect with you.'**
+  String get qrShowInstructions;
+
+  /// No description provided for @qrScanInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Point your camera at the other person’s Amicus QR code to connect.'**
+  String get qrScanInstructions;
+
+  /// No description provided for @qrValidityMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid for up to 5 minutes. The code can be used once.'**
+  String get qrValidityMessage;
+
+  /// No description provided for @qrConnectionAddedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new connection is in your Connections list.'**
+  String get qrConnectionAddedMessage;
+
+  /// No description provided for @qrExpiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This QR code has expired.'**
+  String get qrExpiredMessage;
+
+  /// No description provided for @qrNewCodeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a new QR code'**
+  String get qrNewCodeButton;
+
+  /// No description provided for @qrCreateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create a QR code.'**
+  String get qrCreateError;
+
+  /// No description provided for @qrRedeemError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect. Check your internet connection and try again.'**
+  String get qrRedeemError;
+
+  /// No description provided for @qrInvalidError.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the QR code shown under Connections in Amicus.'**
+  String get qrInvalidError;
+
+  /// No description provided for @qrUnavailableError.
+  ///
+  /// In en, this message translates to:
+  /// **'This QR code is unavailable. Try scanning a new code.'**
+  String get qrUnavailableError;
+
+  /// No description provided for @qrUsedError.
+  ///
+  /// In en, this message translates to:
+  /// **'This QR code has already been used. Ask for a new code.'**
+  String get qrUsedError;
+
+  /// No description provided for @qrOwnError.
+  ///
+  /// In en, this message translates to:
+  /// **'That’s your QR code. Scan the other person’s code to connect.'**
+  String get qrOwnError;
+
+  /// No description provided for @qrCameraPermissionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Amicus to use the camera in your device settings to scan a QR code.'**
+  String get qrCameraPermissionError;
+
+  /// No description provided for @qrCameraUnavailableError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the camera. Try again.'**
+  String get qrCameraUnavailableError;
+
+  /// No description provided for @qrTryAgainButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get qrTryAgainButton;
+
+  /// No description provided for @qrScanAgainButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get qrScanAgainButton;
+
+  /// No description provided for @qrDoneButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get qrDoneButton;
+
   /// No description provided for @copyTooltip.
   ///
   /// In en, this message translates to:

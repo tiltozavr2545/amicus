@@ -125,6 +125,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteSectionTitle => 'Invite';
 
   @override
+  String get qrConnectionsTooltip => 'Connect by QR code';
+
+  @override
+  String get qrShowTitle => 'Show QR code';
+
+  @override
+  String get qrScanTitle => 'Scan QR code';
+
+  @override
+  String get qrShowInstructions =>
+      'Ask the other person to scan this code in Amicus to connect with you.';
+
+  @override
+  String get qrScanInstructions =>
+      'Point your camera at the other person’s Amicus QR code to connect.';
+
+  @override
+  String get qrValidityMessage =>
+      'Valid for up to 5 minutes. The code can be used once.';
+
+  @override
+  String get qrConnectionAddedMessage =>
+      'Your new connection is in your Connections list.';
+
+  @override
+  String get qrExpiredMessage => 'This QR code has expired.';
+
+  @override
+  String get qrNewCodeButton => 'Get a new QR code';
+
+  @override
+  String get qrCreateError => 'Couldn\'t create a QR code.';
+
+  @override
+  String get qrRedeemError =>
+      'Couldn\'t connect. Check your internet connection and try again.';
+
+  @override
+  String get qrInvalidError =>
+      'Scan the QR code shown under Connections in Amicus.';
+
+  @override
+  String get qrUnavailableError =>
+      'This QR code is unavailable. Try scanning a new code.';
+
+  @override
+  String get qrUsedError =>
+      'This QR code has already been used. Ask for a new code.';
+
+  @override
+  String get qrOwnError =>
+      'That’s your QR code. Scan the other person’s code to connect.';
+
+  @override
+  String get qrCameraPermissionError =>
+      'Allow Amicus to use the camera in your device settings to scan a QR code.';
+
+  @override
+  String get qrCameraUnavailableError =>
+      'Couldn\'t open the camera. Try again.';
+
+  @override
+  String get qrTryAgainButton => 'Try again';
+
+  @override
+  String get qrScanAgainButton => 'Scan again';
+
+  @override
+  String get qrDoneButton => 'Done';
+
+  @override
   String get copyTooltip => 'Copy';
 
   @override

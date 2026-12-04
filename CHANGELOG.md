@@ -2864,7 +2864,12 @@ Build 81.
 - **Builds:** run Android debug builds without a release signing key and verify
   the source commit matches the GitHub release tag before building its APK.
 
-## Unreleased
+## 0.20.0
+
+Build 82.
+
+- **Connections:** show or scan a QR code from the toolbar to add
+  someone in person. Each QR code works once and expires after five minutes.
 
 - **Admin console:** the macOS shortcut opens a dedicated Chrome window. Use
   **Выйти из консоли** in the sidebar to close the window and stop the local

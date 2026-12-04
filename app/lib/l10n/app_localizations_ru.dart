@@ -122,6 +122,76 @@ class AppLocalizationsRu extends AppLocalizations {
   String get inviteSectionTitle => 'Пригласить';
 
   @override
+  String get qrConnectionsTooltip => 'Знакомство по QR-коду';
+
+  @override
+  String get qrShowTitle => 'Показать QR-код';
+
+  @override
+  String get qrScanTitle => 'Сканировать QR-код';
+
+  @override
+  String get qrShowInstructions =>
+      'Попросите собеседника отсканировать этот код в Amicus, чтобы добавиться в знакомые.';
+
+  @override
+  String get qrScanInstructions =>
+      'Наведите камеру на QR-код собеседника в Amicus, чтобы добавиться в знакомые.';
+
+  @override
+  String get qrValidityMessage =>
+      'Код действует до 5 минут. Его можно использовать один раз.';
+
+  @override
+  String get qrConnectionAddedMessage =>
+      'Новый знакомый появился в вашем списке.';
+
+  @override
+  String get qrExpiredMessage => 'Срок действия QR-кода истёк.';
+
+  @override
+  String get qrNewCodeButton => 'Получить новый QR-код';
+
+  @override
+  String get qrCreateError => 'Не удалось создать QR-код.';
+
+  @override
+  String get qrRedeemError =>
+      'Не удалось добавить знакомого. Проверьте интернет и попробуйте ещё раз.';
+
+  @override
+  String get qrInvalidError =>
+      'Отсканируйте QR-код из раздела «Знакомства» в Amicus.';
+
+  @override
+  String get qrUnavailableError =>
+      'Этот QR-код недоступен. Попробуйте отсканировать новый.';
+
+  @override
+  String get qrUsedError =>
+      'Этот QR-код уже использовали. Попросите показать новый.';
+
+  @override
+  String get qrOwnError => 'Это ваш QR-код. Отсканируйте код собеседника.';
+
+  @override
+  String get qrCameraPermissionError =>
+      'Разрешите Amicus доступ к камере в настройках устройства, чтобы сканировать QR-коды.';
+
+  @override
+  String get qrCameraUnavailableError =>
+      'Не удалось открыть камеру. Попробуйте ещё раз.';
+
+  @override
+  String get qrTryAgainButton => 'Попробовать ещё раз';
+
+  @override
+  String get qrScanAgainButton => 'Сканировать снова';
+
+  @override
+  String get qrDoneButton => 'Готово';
+
+  @override
   String get copyTooltip => 'Скопировать';
 
   @override

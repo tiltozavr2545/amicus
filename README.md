@@ -8,7 +8,7 @@ A pilot/portfolio project (originally developed under the working name "Круг
 
 ## Status
 
-The release candidate in this checkout is **0.19.4 (build 81)**. Android
+The release candidate in this checkout is **0.20.0 (build 82)**. Android
 builds go to Google Play closed testing (`alpha`), and iOS builds go through
 TestFlight separately.
 Check delivery and availability for each channel in the
@@ -19,8 +19,10 @@ Check delivery and availability for each channel in the
 - Sign-in/sign-up and a shared layout for your profile and your Connections' profiles, with a photo gallery (up to 80) and a wall of post cards
 - Manage your gallery from the camera button and edit your name from the
   profile toolbar. The first photo in a new upload becomes your avatar.
-- Connections via invite links. Open profiles from post author blocks or
-  Connection rows, and pull down to refresh Connections and incoming requests.
+- Connect in person by showing or scanning a one-time QR code from the
+  **Connections** toolbar. Invite codes are also available. Open profiles
+  from post author blocks or Connection rows, and pull down to refresh
+  Connections and incoming requests.
 - Local post drafts restore text, audience and ordered attachments after leaving or restarting; successful publication clears the draft
 - Feed: text and up to 20 photos/videos per post, reactions, comments with
   replies (one level of nesting). New-post notifications open and refresh
@@ -33,7 +35,7 @@ Check delivery and availability for each channel in the
   moderation changes. Incoming messages keep your reading position in older
   history. Open a member's profile from a message or a direct-chat header.
 - A two-person room is named after the other person and appears for both; for a group of three or more, the owner sets a name and an avatar, and adds and removes people
-- Connection request — to a member of a shared room if you aren't connected yet: the only way to connect without meeting in person, and it's available only where people already share a chat
+- Send a connection request to a member of a shared room if you aren't connected yet.
 - Mute, block and favorites — with push notifications and fine-grained per-source settings
 - Report a post, a comment, a room message or the person themselves: the author never learns who reported, and reports are reviewed from the local console — hide, delete, impose a write ban or lock the account
 - Light, dark and system themes, two locales (en/ru), and floating/classic navigation, all selectable in Settings
@@ -120,17 +122,18 @@ Current:
 - [Client architecture](docs/client-architecture.md) — what the app is built with and what the client itself does on top of the schema
 - [Performance](docs/performance.md) — image memory, foreground work, stable media state and verification limits
 - [Operations](docs/operations.md) — scheduled jobs, secrets, release, Edge Function deployment, update-notification broadcast
+- [Google Play listing](docs/operations.md#google-play-store-listing) — listing copy, icon, feature graphic and phone screenshots
 - [Console](console/README.md) — the responsive local admin console for activity, users, moderation, news and broadcasts
 - [iOS deployment](docs/ios-deployment-guide.md) — the path from simulator to TestFlight: Xcode, icons, export compliance, IPA build
 - [iOS push notifications (APNs)](docs/ios-push-apns-setup.md) — APNs key, linking to Firebase Cloud Messaging
 - [Xcode Cloud](docs/xcode-cloud-setup.md) and [API automation](docs/app-store-connect-api-automation.md) — remote stable iOS builds and authenticated build triggers
 - [Deferred features](docs/future-development.md) — GPS tracks, web version, open questions
-- [App Store listing draft](docs/review/app-store-listing-draft.md) — working copy for proofreading; actual submission status lives in App Store Connect
 - [GitHub Pages pages](docs/gh-pages/) — the published privacy policy and terms of use, the email confirmation and password reset pages
-- [Changelog](CHANGELOG.md#0194) — version history and the 0.19.4 changes
+- [Changelog](CHANGELOG.md#0200) — version history and the 0.20.0 changes
 
 Historical — how the project was conceived and how it went, not how it works now:
 
 - [Project brief](docs/project-brief.md) — the original idea and MVP scope
 - [Implementation plan](docs/implementation-plan.md) — how the MVP went, stage by stage
 - [Deferred-features archive](docs/future-development.archive.md) — the list of deferred features as of the MVP's completion
+- [App Store listing draft](docs/review/app-store-listing-draft.md) — copy prepared for the 0.19.4 candidate

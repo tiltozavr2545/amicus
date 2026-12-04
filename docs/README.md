@@ -1,7 +1,7 @@
 # Amicus documentation
 
-The release candidate in this checkout is **0.19.4+81**. See the
-[changelog](../CHANGELOG.md#0194) for the changes and
+The release candidate in this checkout is **0.20.0+82**. See the
+[changelog](../CHANGELOG.md#0200) for the changes and
 [operations](operations.md#release) for the separate Play, GitHub APK,
 TestFlight, and backend delivery steps.
 
@@ -20,7 +20,7 @@ TestFlight, and backend delivery steps.
 | Stable remote iOS builds | [Xcode Cloud](xcode-cloud-setup.md) |
 | Starting a Cloud build through the API | [App Store Connect API](app-store-connect-api-automation.md) |
 | Apple push setup and diagnostics | [APNs](ios-push-apns-setup.md) |
-| Store copy awaiting review | [App Store listing draft](review/app-store-listing-draft.md) |
+| Google Play listing copy and graphics | [Google Play store listing](operations.md#google-play-store-listing) |
 | Outstanding work and open questions | [Future development](future-development.md) |
 
 [GitHub Pages sources](gh-pages/) contain the privacy policy, terms, email
@@ -34,6 +34,9 @@ and [former backlog](future-development.archive.md) describe historical states.
 Do not read their Android-only scope or old schema sketches as current behavior.
 Older migration bodies live in the archive tags documented in
 [operations](operations.md#migrations).
+
+The [App Store listing draft](review/app-store-listing-draft.md) records the
+copy prepared for 0.19.4. Check App Store Connect for the current submission.
 
 Update the primary reference when behavior changes, keep completed work in the
 changelog and unresolved work in future development. Record device checks

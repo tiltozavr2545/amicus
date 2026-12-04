@@ -128,9 +128,6 @@ Extend it to other data screens where a manual reload is useful.
 Unlikely to get done — written down so there's something to come back to if
 needed.
 
-- **QR scanning as a second way to connect** — in addition to
-  invite links
-
 - **Integration with existing social networks (Instagram, TikTok, etc.)** —
   the ability to link an account, move posts (with photos/videos) to your
   own wall in Amicus, as a one-off sync or a periodic background one.

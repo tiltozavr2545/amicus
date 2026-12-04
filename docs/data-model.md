@@ -788,10 +788,8 @@ one publish, one push, and a missed push is cheaper than an extra one.
 
 ## Connection requests
 
-`connection_requests` (20260828140000) is the second way to make a Connection
-and the first one that doesn't require meeting in person. The first way, the
-invite code (`activate_invite_link()`), remains the main one: a connection in
-this app is about people you know personally.
+`connection_requests` (20260828140000) lets members of a shared room become
+Connections without exchanging an invite code or a QR code.
 
 **A request can be sent ONLY to someone you share a room with.** It's a narrow
 door, and that's the whole idea: a room is assembled by its owner from THEIR
@@ -1132,17 +1130,9 @@ invariant.
 
 ## Invite links
 
-`connections.method` records how the connection was made: `invite_link` (the
-only way the app makes one), `manual` (rows inserted by hand via the
-Management API — test data) and `qr_code`. The last one is **groundwork for a
-future feature**, not a working path: there is no QR scanning in the app
-(see [future-development.md](future-development.md)),
-`activate_invite_link()` always sets `invite_link`, and not a single live row
-with `qr_code` came through the app. Manual inserts used to be labelled with
-exactly that value — i.e. they looked as if they had come through a
-nonexistent path — so 20260826130000 introduced a separate `manual` value,
-moved the existing such rows to it and left `qr_code` free until the feature
-itself appears.
+`connections.method` records how the connection was made. Invite activation
+writes `invite_link`, a QR scan writes `qr_code`, and a room request writes
+`connection_request`. Rows inserted by hand use `manual`.
 
 `activate_invite_link()` throws stable SQLSTATEs — `PT404` (not found),
 `PT409` (used), `PT422` (your own); the client maps them to ARB strings and
@@ -1187,6 +1177,22 @@ there: `.timeout()` stops waiting without cancelling the request, so tapping
 outcomes are deliberately not distinguished externally: "you are now
 connected with X" is true in both, while a separate code would answer the
 presenter's question about someone else's connection graph.
+
+## Connection QR codes
+
+Migration `20261202000000` introduces a private `connection_qr_codes` table
+with one row per owner. The QR payload contains only an Amicus prefix and a
+128-bit code. `create_connection_qr()` returns the current usable code or
+issues a new one with a five-minute lifetime. The display checks its status
+with `get_connection_qr_status()`, scoped to the caller's own code.
+
+`redeem_connection_qr()` locks the code row, checks expiry and the pair's
+block status, and creates the ordered connection and records redemption in
+one transaction. It rejects self-redemption and respects write restrictions.
+An existing connection leaves the code available. The original scanner can
+retry while the redeemed code is still current and unexpired. Other scanners
+receive an already-used error. Manual invite codes continue to use
+`invite_links`.
 
 ## Storage
 

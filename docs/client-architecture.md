@@ -99,6 +99,12 @@ snapshot leaves the name visible without badges.
 Pulling down in Connections reloads both the relationship list and incoming
 requests, including when the list is empty.
 
+The Connections toolbar opens QR display and scanning above the shell.
+The display polls the status of the visible code while the app is in the
+foreground. The scanner opens the camera only on its scan view, accepts
+Amicus QR payloads and submits one redemption at a time. Both paths refresh
+Connections and the feed after success. The server owns expiry and redemption.
+
 Both the own-profile tab and Connection routes use `ProfilePage` for the
 app bar, avatar and gallery viewer, identity layout and author-scoped posts.
 The owner supplies the photo menu and the name and Settings actions. A

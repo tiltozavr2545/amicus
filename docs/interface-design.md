@@ -4,7 +4,7 @@ Amicus is a personal album and a conversation with people the reader knows.
 Photographs, names and messages carry the identity. Color marks an action or a
 state rather than covering the entire interface.
 
-This guide describes the 0.19.4 mobile interface.
+This guide describes the 0.20.0 mobile interface.
 See [performance.md](performance.md) for resource and lifecycle behavior and
 the [console guide](../console/README.md#using-the-console) for the local admin interface.
 
@@ -42,6 +42,9 @@ Settings. Rooms use two-line previews, dates and a stronger weight for unread
 conversations. Connections keep a compact invitation
 disclosure above the people list. It
 opens automatically for an empty list, and otherwise leaves room for people.
+The toolbar's QR menu offers **Show QR code** and **Scan QR code**. Each opens a
+separate screen with a centered code or camera preview. The displayed code
+uses a white background in both themes for optical contrast.
 Relationship actions live in one trailing overflow menu with explicit labels.
 Small, noninteractive marks beside the name identify favorite, muted and blocked
 states. Profile photo tools live in a bottom sheet opened by the camera control on the avatar;
