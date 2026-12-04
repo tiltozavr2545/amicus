@@ -10,6 +10,8 @@ import '../feed/carousel_position_cache.dart';
 import '../feed/feed_cache.dart';
 import '../feed/post_draft_store.dart';
 import '../notifications/push_notifications_repository.dart';
+import '../rooms/voice_draft_store.dart';
+import '../rooms/voice_message.dart';
 
 class AccountRepository {
   AccountRepository(
@@ -19,9 +21,12 @@ class AccountRepository {
     this._carouselPositions,
     this._signedUrls, {
     PostDraftStore? drafts,
-  }) : _drafts = drafts;
+    VoiceDraftStore? voiceDrafts,
+  }) : _drafts = drafts,
+       _voiceDrafts = voiceDrafts;
 
   final PostDraftStore? _drafts;
+  final VoiceDraftStore? _voiceDrafts;
 
   final SupabaseClient _client;
   final PushNotificationsRepository _pushRepository;
@@ -150,10 +155,12 @@ class AccountRepository {
       // and after the RPC this user is a member of nothing.
       final ownMessages = await _client
           .from('room_messages')
-          .select('media')
+          .select()
           .eq('author_id', userId)
           .timeout(networkTimeout);
       for (final row in ownMessages) {
+        final voice = VoiceMessage.fromJson(row['voice']);
+        if (voice != null) paths.add(voice.storagePath);
         for (final item in (row['media'] as List<dynamic>? ?? const [])) {
           final media = item as Map<String, dynamic>;
           final storagePath = media['storage_path'] as String?;
@@ -181,6 +188,7 @@ class AccountRepository {
     // pages are this account's content sitting in plain SharedPreferences,
     // and the account it belonged to no longer exists to re-authorize them.
     await _drafts?.clear(userId);
+    await _voiceDrafts?.clearAccount(userId);
     await _feedCache.clear();
     _carouselPositions.clear();
     _signedUrls.clear();
@@ -230,5 +238,6 @@ final accountRepositoryProvider = Provider<AccountRepository>((ref) {
     ref.watch(carouselPositionCacheProvider),
     ref.watch(signedUrlCacheProvider),
     drafts: ref.watch(postDraftStoreProvider),
+    voiceDrafts: ref.watch(voiceDraftStoreProvider),
   );
 });

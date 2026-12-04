@@ -79,14 +79,17 @@ async function mediaForTargets(
   }
 
   if (messages.length > 0) {
-    const rows = await fetchOnce<{ id: string; media: unknown }>(
-      'room_messages',
-      'id, media',
-      (q) => q.in('id', messages),
-    );
+    const rows = await fetchOnce<{
+      id: string;
+      media: unknown;
+      voice?: { storage_path?: string } | null;
+    }>('room_messages', '*', (q) => q.in('id', messages));
     for (const r of rows) {
       const items = Array.isArray(r.media) ? r.media : [];
       const list: { kind: string; path: string; poster: string | null }[] = [];
+      if (r.voice?.storage_path) {
+        list.push({ kind: 'audio', path: r.voice.storage_path, poster: null });
+      }
       for (const item of items as Record<string, string>[]) {
         if (!item?.storage_path) continue;
         list.push({

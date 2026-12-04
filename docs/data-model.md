@@ -556,6 +556,27 @@ but one row — while `delete_own_room_message()` now also removes attachments,
 returning the orphaned paths: the client deletes the objects AFTER writing the
 row (`deleteRowsThenObjects`), as everywhere else.
 
+### Voice messages
+
+Migration `20261204000000` adds `room_messages.voice`. It contains an
+AAC/M4A object path, the duration in milliseconds and a 48-bar waveform.
+It travels with the message row in Realtime and is separate from the photo
+and video attachment array. The message text holds the optional caption.
+The database allows a voice message
+only in a direct room and limits its declared duration to five minutes.
+The row constraint binds the object path to its room, author and send token.
+`my_rooms()` returns `last_message_has_voice` for the room preview. The
+client also uses the presence of that field to tell when the server supports
+the microphone.
+
+Audio uses the private message storage prefix. Signing an audio URL requires
+room membership and a live, visible message referencing the object. An issued
+URL is valid until it expires or the object is removed. The sender
+can edit the caption during the usual edit window. Author and moderator
+deletion clear the voice reference with the rest of the message, and the same
+orphan cleanup job collects an unreferenced object. The moderation console
+can play the recording associated with a report while its message exists.
+
 ### Editing a message
 
 You can edit your own message for 48 hours after sending — both text and

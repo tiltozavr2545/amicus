@@ -1544,6 +1544,108 @@ abstract class AppLocalizations {
   /// **'Send'**
   String get sendMessageTooltip;
 
+  /// No description provided for @voiceMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice message'**
+  String get voiceMessageLabel;
+
+  /// No description provided for @voiceRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record voice message'**
+  String get voiceRecord;
+
+  /// No description provided for @voiceFinishRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish recording'**
+  String get voiceFinishRecording;
+
+  /// No description provided for @voiceCancelRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel recording'**
+  String get voiceCancelRecording;
+
+  /// No description provided for @voiceDeleteDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete recording'**
+  String get voiceDeleteDraft;
+
+  /// No description provided for @voiceCaptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a caption'**
+  String get voiceCaptionHint;
+
+  /// No description provided for @voiceReplyDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Replying to a message'**
+  String get voiceReplyDraft;
+
+  /// No description provided for @voicePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play voice message'**
+  String get voicePlay;
+
+  /// No description provided for @voicePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause voice message'**
+  String get voicePause;
+
+  /// No description provided for @voicePlaybackSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback speed'**
+  String get voicePlaybackSpeed;
+
+  /// No description provided for @voiceMicrophoneDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone access in Settings to record a voice message.'**
+  String get voiceMicrophoneDenied;
+
+  /// No description provided for @voiceTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording is too short. Try recording again.'**
+  String get voiceTooShort;
+
+  /// No description provided for @voiceRecordError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t record a voice message. Try again.'**
+  String get voiceRecordError;
+
+  /// No description provided for @voiceDraftError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the voice draft on this device.'**
+  String get voiceDraftError;
+
+  /// No description provided for @voicePlaybackError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t play the voice message. Try again.'**
+  String get voicePlaybackError;
+
+  /// No description provided for @voiceTrimAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim at {time}'**
+  String voiceTrimAt(String time);
+
+  /// No description provided for @voiceSeekPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback position {time}'**
+  String voiceSeekPosition(String time);
+
   /// No description provided for @attachMediaTooltip.
   ///
   /// In en, this message translates to:

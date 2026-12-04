@@ -292,6 +292,23 @@ everything before it lives in the tags `pre-baseline-migrations` (numbers up to
 **not applied** to the live project — it's already applied there line by line;
 its job is to bring up an equivalent schema on a clean database.
 
+### Direct-chat voice messages
+
+Migration `20261204000000_add_direct_voice_messages.sql` was applied to
+production Supabase on 2026-12-04 and recorded in
+`supabase_migrations.schema_migrations`. The rollback rehearsal confirmed
+that ordinary messages still work, direct chats accept voice, and group
+chats reject both voice uploads and voice messages. It also checked that
+the sender and recipient can read the published audio, other users cannot,
+and hiding or deleting a message blocks new reads under the storage policy.
+After applying the migration, the voice column, room RPC, private bucket
+and policy were verified on the live schema.
+
+Users need a client build that supports voice messages. A local fixture chat
+on a physical Android device covered recording, trim export, draft recovery,
+speed selection, autoplay and lock-screen controls. The iOS device check is
+pending.
+
 ### Migration squash
 
 Done twice (2026-08-26 and 2026-10-18), and the second time so that the result

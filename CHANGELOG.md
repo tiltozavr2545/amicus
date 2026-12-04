@@ -2874,3 +2874,16 @@ Build 82.
 - **Admin console:** the macOS shortcut opens a dedicated Chrome window. Use
   **Выйти из консоли** in the sidebar to close the window and stop the local
   servers. See the [console launcher instructions](console/README.md#macos-shortcut).
+
+## Unreleased
+
+- **Voice messages in direct chats.** Tap the microphone to record up to five
+  minutes. Preview the recording, trim either end or add a caption before
+  sending. Voice drafts come back when you reopen the chat, even after an
+  app restart.
+- The compact voice player supports waveform seeking, speeds of 0.5×, 1×,
+  1.5× and 2×, autoplay of the next loaded voice message and lock-screen
+  controls. Leaving the chat stops playback.
+- The admin console can play audio attached to a reported message. The
+  [voice migration](docs/operations.md#direct-chat-voice-messages) is applied
+  to production Supabase.

@@ -322,6 +322,26 @@ the text, reply and attachments still match. The composer accepts confirmation
 from either the insert response or a saved row with that token and author.
 This handles a successful insert whose HTTP response is lost.
 
+## Voice messages in direct chats
+
+The microphone records mono AAC on Android and iOS. The device stops recording
+after five minutes and keeps the original file, selected range, optional
+caption and pending send token in an account- and room-scoped local draft.
+Reopening the chat restores the draft after an app restart. The preview
+plays the selected range. Sending exports that range before uploading the
+audio and inserting the message. A confirmed send clears the matching draft.
+
+The sent-message player loads subsequent voice messages in chronological order
+from the currently loaded history. The compact bubble places the play button,
+seekable waveform and current speed in one row. Tap the speed value before or
+during playback to choose 0.5×, 1×, 1.5× or 2×. The selection applies to the
+rest of the queue.
+
+Android's media playback service and iOS background audio keep the queue
+playing while the screen is locked. The media session shows a generic
+voice-message title. Leaving the chat stops playback, and draft preview
+stays out of the media session.
+
 ## Signed URLs outlive the widget
 
 The `media` bucket is private, so no image is shown until its path is signed,

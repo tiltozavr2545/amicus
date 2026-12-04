@@ -871,6 +871,66 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sendMessageTooltip => 'Отправить';
 
   @override
+  String get voiceMessageLabel => 'Голосовое сообщение';
+
+  @override
+  String get voiceRecord => 'Записать голосовое сообщение';
+
+  @override
+  String get voiceFinishRecording => 'Завершить запись';
+
+  @override
+  String get voiceCancelRecording => 'Отменить запись';
+
+  @override
+  String get voiceDeleteDraft => 'Удалить запись';
+
+  @override
+  String get voiceCaptionHint => 'Добавить подпись';
+
+  @override
+  String get voiceReplyDraft => 'Ответ на сообщение';
+
+  @override
+  String get voicePlay => 'Воспроизвести голосовое сообщение';
+
+  @override
+  String get voicePause => 'Приостановить голосовое сообщение';
+
+  @override
+  String get voicePlaybackSpeed => 'Скорость воспроизведения';
+
+  @override
+  String get voiceMicrophoneDenied =>
+      'Разрешите доступ к микрофону в настройках, чтобы записать голосовое сообщение.';
+
+  @override
+  String get voiceTooShort =>
+      'Запись слишком короткая. Попробуйте записать ещё раз.';
+
+  @override
+  String get voiceRecordError =>
+      'Не удалось записать голосовое сообщение. Попробуйте ещё раз.';
+
+  @override
+  String get voiceDraftError =>
+      'Не удалось сохранить черновик голосового на этом устройстве.';
+
+  @override
+  String get voicePlaybackError =>
+      'Не удалось воспроизвести голосовое сообщение. Попробуйте ещё раз.';
+
+  @override
+  String voiceTrimAt(String time) {
+    return 'Обрезать на $time';
+  }
+
+  @override
+  String voiceSeekPosition(String time) {
+    return 'Позиция воспроизведения $time';
+  }
+
+  @override
   String get attachMediaTooltip => 'Прикрепить фото или видео';
 
   @override

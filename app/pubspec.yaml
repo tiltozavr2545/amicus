@@ -54,6 +54,12 @@ dependencies:
   device_info_plus: ^12.4.0
   video_player: ^2.10.1
   video_thumbnail: ^0.5.6
+  # 0.18.19 switches its Android build to AGP 9.
+  audio_service: 0.18.18
+  audio_session: ^0.2.2
+  just_audio: 0.10.5
+  record: 6.1.2
+  native_audio_trimmer: ^1.0.0
   reorderables: ^0.6.0
   url_launcher: ^6.3.2
 

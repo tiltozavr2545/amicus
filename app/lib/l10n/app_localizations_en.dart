@@ -862,6 +862,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendMessageTooltip => 'Send';
 
   @override
+  String get voiceMessageLabel => 'Voice message';
+
+  @override
+  String get voiceRecord => 'Record voice message';
+
+  @override
+  String get voiceFinishRecording => 'Finish recording';
+
+  @override
+  String get voiceCancelRecording => 'Cancel recording';
+
+  @override
+  String get voiceDeleteDraft => 'Delete recording';
+
+  @override
+  String get voiceCaptionHint => 'Add a caption';
+
+  @override
+  String get voiceReplyDraft => 'Replying to a message';
+
+  @override
+  String get voicePlay => 'Play voice message';
+
+  @override
+  String get voicePause => 'Pause voice message';
+
+  @override
+  String get voicePlaybackSpeed => 'Playback speed';
+
+  @override
+  String get voiceMicrophoneDenied =>
+      'Allow microphone access in Settings to record a voice message.';
+
+  @override
+  String get voiceTooShort =>
+      'The recording is too short. Try recording again.';
+
+  @override
+  String get voiceRecordError => 'Couldn\'t record a voice message. Try again.';
+
+  @override
+  String get voiceDraftError =>
+      'Couldn\'t save the voice draft on this device.';
+
+  @override
+  String get voicePlaybackError =>
+      'Couldn\'t play the voice message. Try again.';
+
+  @override
+  String voiceTrimAt(String time) {
+    return 'Trim at $time';
+  }
+
+  @override
+  String voiceSeekPosition(String time) {
+    return 'Playback position $time';
+  }
+
+  @override
   String get attachMediaTooltip => 'Attach a photo or video';
 
   @override

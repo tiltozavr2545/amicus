@@ -13,6 +13,8 @@ import 'package:amicus/features/profile/profile_repository.dart';
 import 'package:amicus/features/feed/feed_repository.dart';
 import 'package:amicus/features/rooms/room_chat_screen.dart';
 import 'package:amicus/features/rooms/rooms_repository.dart';
+import 'package:amicus/features/rooms/voice_message.dart';
+import 'package:amicus/features/rooms/voice_widgets.dart';
 import 'package:amicus/l10n/app_localizations.dart';
 import 'package:amicus/shared/media_picking.dart';
 import 'package:amicus/shared/signed_url_cache.dart';
@@ -387,6 +389,66 @@ Widget _wrap(
 }
 
 void main() {
+  testWidgets(
+    'a direct chat offers recording and renders a voice and caption',
+    (tester) async {
+      final direct = Room(
+        id: _room.id,
+        isDirect: true,
+        ownerId: _room.ownerId,
+        supportsVoiceMessages: true,
+        createdAt: _room.createdAt,
+        members: _room.members,
+      );
+      final repo = _FakeRoomsRepository(
+        messages: [
+          RoomMessage(
+            id: 'voice',
+            roomId: direct.id,
+            authorId: 'anya',
+            text: 'My voice caption',
+            createdAt: DateTime(2026, 8, 26),
+            voice: VoiceMessage(
+              storagePath: 'voice.m4a',
+              duration: const Duration(seconds: 16),
+              waveform: List.filled(voiceWaveformBars, 8),
+            ),
+          ),
+        ],
+      );
+      await tester.pumpWidget(_wrap(repo, rooms: [direct]));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Record voice message'), findsOneWidget);
+      expect(find.byTooltip('Play voice message'), findsOneWidget);
+      expect(find.text('0:16'), findsOneWidget);
+      expect(_messageText('My voice caption'), findsOneWidget);
+      expect(find.byKey(const ValueKey('message-media-voice')), findsNothing);
+      final playerSize = tester.getSize(find.byType(VoiceMessagePlayer));
+      expect(playerSize.width, lessThan(230));
+      expect(playerSize.height, lessThan(60));
+
+      expect(find.text('1×'), findsOneWidget);
+      await tester.tap(find.byTooltip('Playback speed'));
+      await tester.pumpAndSettle();
+      final options = find.byType(CheckedPopupMenuItem<double>);
+      expect(
+        tester
+            .widgetList<CheckedPopupMenuItem<double>>(options)
+            .map((item) => item.value),
+        [0.5, 1, 1.5, 2],
+      );
+      await tester.tap(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is CheckedPopupMenuItem<double> && widget.value == 0.5,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('0.5×'), findsOneWidget);
+      expect(find.byTooltip('Play voice message'), findsOneWidget);
+    },
+  );
+
   testWidgets(
     'backgrounding clears typing and defers chat reads until resume',
     (tester) async {

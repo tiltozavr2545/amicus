@@ -34,6 +34,10 @@ Check delivery and availability for each channel in the
   muting. Reconnecting recovers missed messages and refreshes edits and
   moderation changes. Incoming messages keep your reading position in older
   history. Open a member's profile from a message or a direct-chat header.
+- Direct chats support voice messages up to five minutes long, with an
+  optional caption, a local draft and waveform trimming. The compact player
+  offers four speeds from 0.5× to 2×, advances to the next loaded voice
+  message and supports lock-screen controls.
 - A two-person room is named after the other person and appears for both; for a group of three or more, the owner sets a name and an avatar, and adds and removes people
 - Send a connection request to a member of a shared room if you aren't connected yet.
 - Mute, block and favorites — with push notifications and fine-grained per-source settings

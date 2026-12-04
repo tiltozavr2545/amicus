@@ -117,7 +117,11 @@ class _RoomListItem extends StatelessWidget {
   String? _subtitle(AppLocalizations l10n) {
     final text = room.lastMessageText;
     final preview = (text == null || text.isEmpty)
-        ? (room.lastMessageHasMedia ? l10n.mediaMessagePreview : null)
+        ? (room.lastMessageHasVoice
+              ? l10n.voiceMessageLabel
+              : room.lastMessageHasMedia
+              ? l10n.mediaMessagePreview
+              : null)
         : text;
     if (preview != null) {
       final author = room.memberById(room.lastMessageAuthorId);
