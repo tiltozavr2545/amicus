@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../shared/delete_order.dart';
 import '../../shared/media_bucket.dart';
@@ -771,6 +773,66 @@ class RoomsRepository {
             .timeout(networkTimeout);
       },
     );
+  }
+
+  Future<String?> fetchWallpaperPath(String roomId) async {
+    final row = await _client
+        .from('room_wallpapers')
+        .select('storage_path')
+        .eq('room_id', roomId)
+        .maybeSingle()
+        .timeout(networkTimeout);
+    return row?['storage_path'] as String?;
+  }
+
+  Future<void> setWallpaper(String roomId, Uint8List? bytes) async {
+    String? path;
+    if (bytes != null) {
+      final userId = _client.auth.currentUser!.id;
+      path = 'wallpapers/$roomId/$userId/${const Uuid().v4()}.png';
+      await uploadTolerant(
+        _client,
+        bucket: mediaBucket,
+        path: path,
+        bytes: bytes,
+        contentType: 'image/png',
+      );
+    }
+    await _client
+        .rpc(
+          'set_room_wallpaper',
+          params: {'p_room_id': roomId, 'p_storage_path': path},
+        )
+        .timeout(networkTimeout);
+  }
+
+  void Function() subscribeToWallpaper(String roomId, void Function() refresh) {
+    final filter = PostgresChangeFilter(
+      type: PostgresChangeFilterType.eq,
+      column: 'room_id',
+      value: roomId,
+    );
+    final channel = _client
+        .channel('room_wallpaper:$roomId')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'room_wallpapers',
+          filter: filter,
+          callback: (_) => refresh(),
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.update,
+          schema: 'public',
+          table: 'room_wallpapers',
+          filter: filter,
+          callback: (_) => refresh(),
+        )
+        .onSystemEvents((payload) {
+          if (_postgresChangesReady(payload)) refresh();
+        })
+        .subscribe();
+    return () => channel.unsubscribe();
   }
 
   /// One page of a room's chat, newest first. [before] is the oldest message

@@ -41,6 +41,15 @@ class _Feed implements FeedRepository {
 /// satisfy the `implements` contract via `noSuchMethod`, the same trick the
 /// feed screen tests use.
 class _FakeRoomsRepository implements RoomsRepository {
+  @override
+  Future<String?> fetchWallpaperPath(String roomId) async => null;
+
+  @override
+  void Function() subscribeToWallpaper(
+    String roomId,
+    void Function() refresh,
+  ) => () {};
+
   _FakeRoomsRepository({this.messages = const []});
 
   List<RoomMessage> messages;

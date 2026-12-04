@@ -309,6 +309,15 @@ on a physical Android device covered recording, trim export, draft recovery,
 speed selection, autoplay and lock-screen controls. The iOS device check is
 pending.
 
+### Shared room wallpapers
+
+Migration `20261204100000_add_room_wallpapers.sql` was applied to production
+Supabase on 2026-12-04 and recorded in `supabase_migrations.schema_migrations`.
+Rollback checks before and after deployment covered permissions for direct
+participants, group owners, ordinary group members, and outsiders. They also
+verified replacement, reset, and the orphan cleanup rule. Shared wallpapers
+require a client build that includes the room wallpaper settings.
+
 ### Migration squash
 
 Done twice (2026-08-26 and 2026-10-18), and the second time so that the result

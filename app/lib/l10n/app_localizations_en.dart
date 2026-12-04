@@ -606,6 +606,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearanceSectionTitle => 'Appearance';
 
   @override
+  String get accentColorLabel => 'Accent color';
+
+  @override
+  String get accentHexLabel => 'HEX color';
+
+  @override
+  String get accentVioletLabel => 'Violet';
+
+  @override
+  String get accentBlueLabel => 'Blue';
+
+  @override
+  String get accentTealLabel => 'Teal';
+
+  @override
+  String get accentAmberLabel => 'Amber';
+
+  @override
+  String get accentRoseLabel => 'Rose';
+
+  @override
+  String get appearanceDefaultLabel => 'Default';
+
+  @override
+  String get feedWallpaperLabel => 'Feed wallpaper';
+
+  @override
+  String get chatWallpaperLabel => 'Chat wallpaper';
+
+  @override
+  String get wallpaperPhotoLabel => 'Photo from gallery';
+
+  @override
+  String get wallpaperPersonalLabel => 'Only for me';
+
+  @override
+  String get wallpaperForBothLabel => 'For both participants';
+
+  @override
+  String get wallpaperForEveryoneLabel => 'For everyone in the room';
+
+  @override
+  String get wallpaperPickLabel => 'Choose photo';
+
+  @override
+  String get wallpaperPickPersonalLabel => 'Choose photo for myself';
+
+  @override
+  String get wallpaperPickForBothLabel => 'Choose photo for both';
+
+  @override
+  String get wallpaperPickForEveryoneLabel => 'Choose photo for everyone';
+
+  @override
+  String get wallpaperResetLabel => 'Restore default wallpaper';
+
+  @override
+  String get wallpaperClearPersonalLabel => 'Remove personal wallpaper';
+
+  @override
+  String get wallpaperClearSharedLabel => 'Remove shared wallpaper';
+
+  @override
+  String get wallpaperSaveError => 'Couldn’t change the wallpaper. Try again.';
+
+  @override
   String get themeLabel => 'Theme';
 
   @override

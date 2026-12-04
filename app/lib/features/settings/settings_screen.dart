@@ -8,9 +8,12 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/locale_provider.dart';
 import '../../shared/content_width.dart';
+import '../../theme/amicus_theme.dart';
 import '../../theme/theme_mode_choice.dart';
 import '../../theme/navigation_style_provider.dart';
 import 'settings_choice.dart';
+import '../appearance/accent_color_setting.dart';
+import '../appearance/wallpaper_setting.dart';
 import '../auth/auth_providers.dart';
 import 'account_repository.dart';
 import 'notification_preferences_repository.dart';
@@ -351,6 +354,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 icon: Icons.view_day_outlined,
                 title: l10n.navigationStyleLabel,
                 selection: DropdownButton<bool>(
+                  borderRadius: AmicusTheme.popupBorderRadius,
                   isExpanded: true,
                   itemHeight: null,
                   style: dropdownStyle,
@@ -380,6 +384,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 icon: Icons.language,
                 title: l10n.languageSectionTitle,
                 selection: DropdownButton<String>(
+                  borderRadius: AmicusTheme.popupBorderRadius,
                   isExpanded: true,
                   itemHeight: null,
                   style: dropdownStyle,
@@ -409,6 +414,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 title: l10n.themeLabel,
                 selection: const ThemeModeChoice(),
               ),
+              const AccentColorSetting(),
+              const WallpaperSetting(),
             ]),
             const SizedBox(height: 8),
             _section(l10n.accountSectionTitle),

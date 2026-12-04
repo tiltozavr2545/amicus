@@ -1106,6 +1106,138 @@ abstract class AppLocalizations {
   /// **'Appearance'**
   String get appearanceSectionTitle;
 
+  /// No description provided for @accentColorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent color'**
+  String get accentColorLabel;
+
+  /// No description provided for @accentHexLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'HEX color'**
+  String get accentHexLabel;
+
+  /// No description provided for @accentVioletLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Violet'**
+  String get accentVioletLabel;
+
+  /// No description provided for @accentBlueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get accentBlueLabel;
+
+  /// No description provided for @accentTealLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get accentTealLabel;
+
+  /// No description provided for @accentAmberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get accentAmberLabel;
+
+  /// No description provided for @accentRoseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose'**
+  String get accentRoseLabel;
+
+  /// No description provided for @appearanceDefaultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get appearanceDefaultLabel;
+
+  /// No description provided for @feedWallpaperLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed wallpaper'**
+  String get feedWallpaperLabel;
+
+  /// No description provided for @chatWallpaperLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat wallpaper'**
+  String get chatWallpaperLabel;
+
+  /// No description provided for @wallpaperPhotoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo from gallery'**
+  String get wallpaperPhotoLabel;
+
+  /// No description provided for @wallpaperPersonalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for me'**
+  String get wallpaperPersonalLabel;
+
+  /// No description provided for @wallpaperForBothLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'For both participants'**
+  String get wallpaperForBothLabel;
+
+  /// No description provided for @wallpaperForEveryoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'For everyone in the room'**
+  String get wallpaperForEveryoneLabel;
+
+  /// No description provided for @wallpaperPickLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo'**
+  String get wallpaperPickLabel;
+
+  /// No description provided for @wallpaperPickPersonalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo for myself'**
+  String get wallpaperPickPersonalLabel;
+
+  /// No description provided for @wallpaperPickForBothLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo for both'**
+  String get wallpaperPickForBothLabel;
+
+  /// No description provided for @wallpaperPickForEveryoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo for everyone'**
+  String get wallpaperPickForEveryoneLabel;
+
+  /// No description provided for @wallpaperResetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore default wallpaper'**
+  String get wallpaperResetLabel;
+
+  /// No description provided for @wallpaperClearPersonalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove personal wallpaper'**
+  String get wallpaperClearPersonalLabel;
+
+  /// No description provided for @wallpaperClearSharedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove shared wallpaper'**
+  String get wallpaperClearSharedLabel;
+
+  /// No description provided for @wallpaperSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t change the wallpaper. Try again.'**
+  String get wallpaperSaveError;
+
   /// No description provided for @themeLabel.
   ///
   /// In en, this message translates to:

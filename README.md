@@ -42,7 +42,11 @@ Check delivery and availability for each channel in the
 - Send a connection request to a member of a shared room if you aren't connected yet.
 - Mute, block and favorites — with push notifications and fine-grained per-source settings
 - Report a post, a comment, a room message or the person themselves: the author never learns who reported, and reports are reviewed from the local console — hide, delete, impose a write ban or lock the account
-- Light, dark and system themes, two locales (en/ru), and floating/classic navigation, all selectable in Settings
+- Choose a light, dark or system theme, set an accent color from the palette
+  or a hex code, and set a feed wallpaper from your gallery in Settings.
+- Set a personal wallpaper in any chat. Either participant can set a shared
+  wallpaper in a direct chat, and the room owner can set one for a group.
+- Settings offer English and Russian and a choice of floating or classic navigation.
 - Sign-out and account deletion, both with confirmation
 
 Full feature history is in [CHANGELOG.md](CHANGELOG.md).

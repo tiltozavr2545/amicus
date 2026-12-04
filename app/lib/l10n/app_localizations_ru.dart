@@ -612,6 +612,73 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appearanceSectionTitle => 'Оформление';
 
   @override
+  String get accentColorLabel => 'Акцентный цвет';
+
+  @override
+  String get accentHexLabel => 'HEX-код цвета';
+
+  @override
+  String get accentVioletLabel => 'Фиолетовый';
+
+  @override
+  String get accentBlueLabel => 'Синий';
+
+  @override
+  String get accentTealLabel => 'Бирюзовый';
+
+  @override
+  String get accentAmberLabel => 'Янтарный';
+
+  @override
+  String get accentRoseLabel => 'Розовый';
+
+  @override
+  String get appearanceDefaultLabel => 'По умолчанию';
+
+  @override
+  String get feedWallpaperLabel => 'Обои ленты';
+
+  @override
+  String get chatWallpaperLabel => 'Обои чата';
+
+  @override
+  String get wallpaperPhotoLabel => 'Фото из галереи';
+
+  @override
+  String get wallpaperPersonalLabel => 'Только для меня';
+
+  @override
+  String get wallpaperForBothLabel => 'Для обоих участников';
+
+  @override
+  String get wallpaperForEveryoneLabel => 'Для всех участников';
+
+  @override
+  String get wallpaperPickLabel => 'Выбрать фото';
+
+  @override
+  String get wallpaperPickPersonalLabel => 'Выбрать фото только для себя';
+
+  @override
+  String get wallpaperPickForBothLabel => 'Выбрать фото для обоих';
+
+  @override
+  String get wallpaperPickForEveryoneLabel => 'Выбрать фото для всех';
+
+  @override
+  String get wallpaperResetLabel => 'Вернуть стандартные обои';
+
+  @override
+  String get wallpaperClearPersonalLabel => 'Убрать личные обои';
+
+  @override
+  String get wallpaperClearSharedLabel => 'Убрать общие обои';
+
+  @override
+  String get wallpaperSaveError =>
+      'Не удалось изменить обои. Попробуйте ещё раз.';
+
+  @override
   String get themeLabel => 'Тема';
 
   @override

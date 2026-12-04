@@ -134,6 +134,15 @@ class _Profile implements ProfileRepository {
 
 class _Rooms implements RoomsRepository {
   @override
+  Future<String?> fetchWallpaperPath(String roomId) async => null;
+
+  @override
+  void Function() subscribeToWallpaper(
+    String roomId,
+    void Function() refresh,
+  ) => () {};
+
+  @override
   Future<List<RoomMessage>> fetchMessages({
     required String roomId,
     RoomMessage? before,

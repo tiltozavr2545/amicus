@@ -161,13 +161,6 @@ class _FriendListItem extends ConsumerWidget {
         ],
       ),
       trailing: PopupMenuButton<VoidCallback>(
-        color: Theme.of(context).colorScheme.surfaceContainerLowest,
-        surfaceTintColor: Colors.transparent,
-        elevation: 3,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-        ),
         icon: const Icon(Icons.more_horiz),
         tooltip: l10n.connectionActionsTooltip(friend.name),
         onSelected: (run) => run(),

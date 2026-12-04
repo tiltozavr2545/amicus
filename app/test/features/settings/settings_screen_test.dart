@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:amicus/theme/accent_color_provider.dart';
 import 'package:amicus/theme/theme_mode_provider.dart';
 import 'package:amicus/theme/navigation_style_provider.dart';
 import 'package:amicus/theme/amicus_theme.dart';
@@ -120,6 +121,36 @@ Future<void> _scrollToAndTap(WidgetTester tester, String label) async {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('a custom accent is saved and can return to the default', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(_FakeNotificationPreferencesRepository()));
+    await tester.pumpAndSettle();
+    await _scrollToAndTap(tester, 'Accent color');
+
+    await tester.enterText(find.byType(TextField), '287165');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SettingsScreen)),
+    );
+    expect(container.read(accentColorProvider), const Color(0xFF287165));
+    expect(
+      (await SharedPreferences.getInstance()).getInt('accent_color'),
+      0xFF287165,
+    );
+
+    await _scrollToAndTap(tester, 'Accent color');
+    await tester.tap(find.widgetWithText(TextButton, 'Default'));
+    await tester.pumpAndSettle();
+    expect(container.read(accentColorProvider), isNull);
+    expect(
+      (await SharedPreferences.getInstance()).containsKey('accent_color'),
+      isFalse,
+    );
+  });
 
   testWidgets(
     'Theme has system, light and dark choices and persists a return to system',

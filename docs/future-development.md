@@ -60,6 +60,9 @@ export compliance if the app's encryption behavior changes; the existing
 
 ## Interface verification and documentation
 
+- Add a built-in wallpaper collection to the existing feed and chat pickers.
+- Check gallery selection and wallpaper rendering on physical Android and iOS
+  devices, including shared changes in a two-person chat.
 - Verify the updated notification silhouette on a Samsung One UI device. The
   notification resource builds successfully, but Samsung rendering has not yet
   been checked on hardware.

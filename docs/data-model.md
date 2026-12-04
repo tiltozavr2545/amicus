@@ -577,6 +577,20 @@ deletion clear the voice reference with the rest of the message, and the same
 orphan cleanup job collects an unreferenced object. The moderation console
 can play the recording associated with a report while its message exists.
 
+### Shared wallpaper
+
+Each room has at most one shared wallpaper in `room_wallpapers`. Either
+participant can change it in a direct chat. In a group, that action belongs to
+the room owner. `set_room_wallpaper()` checks membership, editing rights,
+write restrictions, and the uploaded PNG before changing the reference.
+Only members can read the row and sign a URL for the active image. Resetting
+the shared wallpaper publishes an update with a null path. Chat clients
+refetch on changes and after their Realtime subscription reconnects.
+
+The private object lives at `wallpapers/<room-id>/<uploader-id>/<token>.png`.
+The orphan reaper collects abandoned, replaced, and cleared images after its
+usual age cutoff. Personal wallpapers and feed wallpapers live on the device.
+
 ### Editing a message
 
 You can edit your own message for 48 hours after sending — both text and
@@ -1306,15 +1320,14 @@ Objects that no row references are swept out by `reap-orphaned-media`
 (20260823110000) — the row limits "20 media per post" and "80 photos" count
 tables and don't look into the bucket, and uploading happens BEFORE rows are
 inserted, so every abandoned draft leaves behind whatever it managed to
-upload. The reaper has three branches, one per form of the question "does
+upload. The reaper checks four forms of the question "does
 anything still reference this file":
 `posts/` and `avatars/` ask the `post_media`/`profile_photos` rows,
 `messages/` (20260828120000) the jsonb inside `room_messages`, `rooms/`
-(20260829110000) the `rooms.avatar_path` column. The last one was added last,
-and for good reason: a deleted room's avatar wasn't merely uncollected but
-UNREACHABLE — both of its storage policies compute the right via
-`owns_room()`, i.e. via a row in `room_members`, which an empty room no longer
-has, so the object could be neither read, nor deleted, nor found. The one-day
+(20260829110000) the `rooms.avatar_path` column, and `wallpapers/`
+(20261204100000) the `room_wallpapers.storage_path` column. A deleted room's
+avatar previously became unreachable because its storage policies check
+`owns_room()` and the room no longer had members. The one-day
 threshold is shared and protects a fresh upload whose row will appear a second
 later. The schedule, the per-run limit and how to see what the job is about to
 delete are in [operations.md](operations.md).

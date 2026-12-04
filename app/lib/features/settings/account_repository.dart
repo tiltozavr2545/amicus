@@ -5,6 +5,7 @@ import '../../shared/delete_order.dart';
 import '../../shared/media_bucket.dart';
 import '../../shared/network_timeout.dart';
 import '../../shared/signed_url_cache.dart';
+import '../appearance/wallpaper_store.dart';
 import '../auth/auth_providers.dart';
 import '../feed/carousel_position_cache.dart';
 import '../feed/feed_cache.dart';
@@ -22,11 +23,14 @@ class AccountRepository {
     this._signedUrls, {
     PostDraftStore? drafts,
     VoiceDraftStore? voiceDrafts,
+    WallpaperStore? wallpapers,
   }) : _drafts = drafts,
-       _voiceDrafts = voiceDrafts;
+       _voiceDrafts = voiceDrafts,
+       _wallpapers = wallpapers;
 
   final PostDraftStore? _drafts;
   final VoiceDraftStore? _voiceDrafts;
+  final WallpaperStore? _wallpapers;
 
   final SupabaseClient _client;
   final PushNotificationsRepository _pushRepository;
@@ -189,6 +193,7 @@ class AccountRepository {
     // and the account it belonged to no longer exists to re-authorize them.
     await _drafts?.clear(userId);
     await _voiceDrafts?.clearAccount(userId);
+    await _wallpapers?.clearAccount(userId);
     await _feedCache.clear();
     _carouselPositions.clear();
     _signedUrls.clear();
@@ -239,5 +244,6 @@ final accountRepositoryProvider = Provider<AccountRepository>((ref) {
     ref.watch(signedUrlCacheProvider),
     drafts: ref.watch(postDraftStoreProvider),
     voiceDrafts: ref.watch(voiceDraftStoreProvider),
+    wallpapers: ref.watch(wallpaperStoreProvider),
   );
 });

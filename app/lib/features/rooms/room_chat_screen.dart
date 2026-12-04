@@ -32,6 +32,7 @@ import '../moderation/report_repository.dart';
 import '../moderation/report_sheet.dart';
 import 'room_avatar.dart';
 import 'room_details_screen.dart';
+import 'room_wallpaper.dart';
 import 'rooms_repository.dart';
 import 'voice_draft_store.dart';
 import 'voice_message.dart';
@@ -1612,121 +1613,127 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
       body: Column(
         children: [
           Expanded(
-            child: _messages.isEmpty && !_isLoading
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Text(
-                        error ?? l10n.noMessagesYetMessage,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  )
-                // One `SelectionArea` over the whole list rather than one
-                // `SelectableText` per bubble: it's what gives "tap another
-                // bubble, or empty space between them, and the previous
-                // selection clears" for free — a lone `SelectableText` has
-                // no idea a tap ever happened outside its own render box, so
-                // a selection made in it would otherwise outlive the tap
-                // that was supposed to end it. It also leaves ordinary taps
-                // on descendants (a bubble's own `GestureDetector`, below)
-                // alone — `SelectionArea` only steps in for long-press/drag
-                // text selection, never for a plain tap a widget under it
-                // already claims.
-                : SelectionArea(
-                    contextMenuBuilder: _chatSelectionToolbarBuilder,
-                    child: _buildHistory((context, index) {
-                      if (index >= chatItems.length) {
-                        return const Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Center(child: CircularProgressIndicator()),
-                        );
-                      }
-                      final item = chatItems[index];
-                      if (item.day case final day?) {
-                        // "Today"/a date, not a message — nothing here
-                        // belongs in a copied selection. `disabled` alone
-                        // stops it from being selected, but the list's
-                        // `SelectionArea` still owns long presses across
-                        // its whole area regardless of what ends up
-                        // selectable under the finger, so a long press
-                        // here started a (fruitless) selection attempt —
-                        // no menu, but still the haptic buzz that opening
-                        // one gives. A no-op `onLongPress`, being the
-                        // deeper recognizer, wins that gesture first and
-                        // leaves `SelectionArea` nothing to attempt.
-                        return GestureDetector(
-                          onLongPress: () {},
-                          child: SelectionContainer.disabled(
-                            child: _DateSeparator(day: day),
-                          ),
-                        );
-                      }
-                      final message = item.message!;
-                      return _MessageBubble(
-                        key: _messageKeys.putIfAbsent(
-                          message.id,
-                          GlobalKey.new,
+            child: RoomWallpaperBackground(
+              roomId: widget.roomId,
+              child: _messages.isEmpty && !_isLoading
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Text(
+                          error ?? l10n.noMessagesYetMessage,
+                          textAlign: TextAlign.center,
                         ),
-                        message: message,
-                        isMine: message.authorId == viewerId,
-                        authorName:
-                            room?.memberById(message.authorId)?.name ??
-                            message.authorName ??
-                            l10n.formerMemberLabel,
-                        onOpenAuthor: switch (room?.memberById(
-                          message.authorId,
-                        )) {
-                          final member? when member.userId != viewerId =>
-                            () => _openMemberProfile(member),
-                          _ => null,
-                        },
-                        room: room,
-                        receipts: _receipts,
-                        voicePlayer: switch (message.voice) {
-                          final voice? => VoiceMessagePlayer(
-                            messageId: message.id,
-                            voice: voice,
-                            owner: this,
-                            playback: _roomVoicePlayback,
-                            onToggle: () => _playVoice(message),
-                            onSeek: (position) =>
-                                _playVoice(message, position: position),
+                      ),
+                    )
+                  // One `SelectionArea` over the whole list rather than one
+                  // `SelectableText` per bubble: it's what gives "tap another
+                  // bubble, or empty space between them, and the previous
+                  // selection clears" for free — a lone `SelectableText` has
+                  // no idea a tap ever happened outside its own render box, so
+                  // a selection made in it would otherwise outlive the tap
+                  // that was supposed to end it. It also leaves ordinary taps
+                  // on descendants (a bubble's own `GestureDetector`, below)
+                  // alone — `SelectionArea` only steps in for long-press/drag
+                  // text selection, never for a plain tap a widget under it
+                  // already claims.
+                  : SelectionArea(
+                      contextMenuBuilder: _chatSelectionToolbarBuilder,
+                      child: _buildHistory((context, index) {
+                        if (index >= chatItems.length) {
+                          return const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Center(child: CircularProgressIndicator()),
+                          );
+                        }
+                        final item = chatItems[index];
+                        if (item.day case final day?) {
+                          // "Today"/a date, not a message — nothing here
+                          // belongs in a copied selection. `disabled` alone
+                          // stops it from being selected, but the list's
+                          // `SelectionArea` still owns long presses across
+                          // its whole area regardless of what ends up
+                          // selectable under the finger, so a long press
+                          // here started a (fruitless) selection attempt —
+                          // no menu, but still the haptic buzz that opening
+                          // one gives. A no-op `onLongPress`, being the
+                          // deeper recognizer, wins that gesture first and
+                          // leaves `SelectionArea` nothing to attempt.
+                          return GestureDetector(
+                            onLongPress: () {},
+                            child: SelectionContainer.disabled(
+                              child: _DateSeparator(day: day),
+                            ),
+                          );
+                        }
+                        final message = item.message!;
+                        return _MessageBubble(
+                          key: _messageKeys.putIfAbsent(
+                            message.id,
+                            GlobalKey.new,
                           ),
-                          _ => null,
-                        },
-                        replyPreview: _resolveReplyPreview(message, room),
-                        isHighlighted: message.id == _highlightedMessageId,
-                        onDelete:
-                            message.authorId == viewerId && !message.isDeleted
-                            ? () => _delete(message)
-                            : null,
-                        // Offered while the window is open; the server
-                        // checks it again and has the last word.
-                        onEdit:
-                            !_isSending &&
-                                !_isPicking &&
-                                !_voiceBusy &&
-                                _voiceDraft == null &&
-                                _recordingClock == null &&
-                                message.canBeEditedBy(viewerId, DateTime.now())
-                            ? () => _startEdit(message)
-                            : null,
-                        // Not while editing: the reply would belong to the
-                        // draft set aside for the edit, not to the edit.
-                        onReply:
-                            message.isDeleted ||
-                                _editTarget != null ||
-                                _isSending ||
-                                _isPicking
-                            ? null
-                            : () => _startReply(message),
-                        onTapReply: message.replyToId == null
-                            ? null
-                            : () => _scrollToMessage(message.replyToId!),
-                      );
-                    }),
-                  ),
+                          message: message,
+                          isMine: message.authorId == viewerId,
+                          authorName:
+                              room?.memberById(message.authorId)?.name ??
+                              message.authorName ??
+                              l10n.formerMemberLabel,
+                          onOpenAuthor: switch (room?.memberById(
+                            message.authorId,
+                          )) {
+                            final member? when member.userId != viewerId =>
+                              () => _openMemberProfile(member),
+                            _ => null,
+                          },
+                          room: room,
+                          receipts: _receipts,
+                          voicePlayer: switch (message.voice) {
+                            final voice? => VoiceMessagePlayer(
+                              messageId: message.id,
+                              voice: voice,
+                              owner: this,
+                              playback: _roomVoicePlayback,
+                              onToggle: () => _playVoice(message),
+                              onSeek: (position) =>
+                                  _playVoice(message, position: position),
+                            ),
+                            _ => null,
+                          },
+                          replyPreview: _resolveReplyPreview(message, room),
+                          isHighlighted: message.id == _highlightedMessageId,
+                          onDelete:
+                              message.authorId == viewerId && !message.isDeleted
+                              ? () => _delete(message)
+                              : null,
+                          // Offered while the window is open; the server
+                          // checks it again and has the last word.
+                          onEdit:
+                              !_isSending &&
+                                  !_isPicking &&
+                                  !_voiceBusy &&
+                                  _voiceDraft == null &&
+                                  _recordingClock == null &&
+                                  message.canBeEditedBy(
+                                    viewerId,
+                                    DateTime.now(),
+                                  )
+                              ? () => _startEdit(message)
+                              : null,
+                          // Not while editing: the reply would belong to the
+                          // draft set aside for the edit, not to the edit.
+                          onReply:
+                              message.isDeleted ||
+                                  _editTarget != null ||
+                                  _isSending ||
+                                  _isPicking
+                              ? null
+                              : () => _startReply(message),
+                          onTapReply: message.replyToId == null
+                              ? null
+                              : () => _scrollToMessage(message.replyToId!),
+                        );
+                      }),
+                    ),
+            ),
           ),
           if (error != null && _messages.isNotEmpty)
             Padding(

@@ -127,6 +127,19 @@ selector lives only in Settings, preserves previous light/dark preferences and
 can restore following device brightness. Its six-change system-account shortcut
 is retained.
 
+Appearance also offers an accent palette and custom hex colors. The saved
+color supplies theme accents for both light and dark mode. Menus, dialogs,
+and the top corners of modal sheets share the same 24 dp radius.
+
+The feed wallpaper is set in Appearance. A room's details offer a personal
+wallpaper and, for room members with editing rights, a shared wallpaper.
+Personal backgrounds stay in application support storage on this device,
+scoped by account and room. They take precedence over the shared wallpaper.
+Setting a shared wallpaper also clears the editor's personal override.
+Wallpaper photos come from the gallery and are resized and re-encoded as
+still PNGs before saving. The background layer keeps the app's text and
+cards readable regardless of the photo.
+
 Startup supplies saved presentation preferences before the first frame.
 Writes serialize per preference and failed changes return to the last
 successfully saved value. The language key remains `app_locale`; no migration

@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 /// Neutral album surfaces with a restrained berry accent for actions.
 abstract final class AmicusTheme {
+  static const popupRadius = Radius.circular(24);
+  static const popupBorderRadius = BorderRadius.all(popupRadius);
+
   static final light = _build(
     const ColorScheme.light(
       primary: Color(0xFF6354A5),
@@ -65,6 +68,25 @@ abstract final class AmicusTheme {
       inversePrimary: Color(0xFF6354A5),
     ),
   );
+
+  static ThemeData withAccent(ThemeData base, Color? accent) {
+    if (accent == null) return base;
+    final scheme = base.colorScheme;
+    final palette = ColorScheme.fromSeed(
+      seedColor: accent,
+      brightness: scheme.brightness,
+      dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+    );
+    return _build(
+      scheme.copyWith(
+        primary: palette.primary,
+        onPrimary: palette.onPrimary,
+        primaryContainer: palette.primaryContainer,
+        onPrimaryContainer: palette.onPrimaryContainer,
+        inversePrimary: palette.inversePrimary,
+      ),
+    );
+  }
 
   static ThemeData _build(ColorScheme scheme) {
     TextStyle type(double size, FontWeight weight, double height) => TextStyle(
@@ -201,14 +223,25 @@ abstract final class AmicusTheme {
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: popupRadius),
         ),
+        clipBehavior: Clip.antiAlias,
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: scheme.surfaceContainerLowest,
         surfaceTintColor: Colors.transparent,
         titleTextStyle: text.headlineSmall,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: const RoundedRectangleBorder(borderRadius: popupBorderRadius),
+        clipBehavior: Clip.antiAlias,
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: scheme.surfaceContainerLowest,
+        elevation: 3,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: popupBorderRadius,
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,

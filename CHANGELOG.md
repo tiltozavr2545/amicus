@@ -2877,6 +2877,11 @@ Build 82.
 
 ## Unreleased
 
+- **Appearance.** Choose an accent from the palette or enter a custom hex
+  color. Pick a gallery photo for the feed from Settings. Chat details offer
+  a wallpaper for yourself or a shared wallpaper for both direct-chat
+  participants. Group owners can set a wallpaper for the whole room.
+- Overflow menus, dialogs and bottom sheets share the same corner radius.
 - **Voice messages in direct chats.** Tap the microphone to record up to five
   minutes. Preview the recording, trim either end or add a caption before
   sending. Voice drafts come back when you reopen the chat, even after an
