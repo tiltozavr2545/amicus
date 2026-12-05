@@ -318,6 +318,18 @@ participants, group owners, ordinary group members, and outsiders. They also
 verified replacement, reset, and the orphan cleanup rule. Shared wallpapers
 require a client build that includes the room wallpaper settings.
 
+### Chat moderation and QR request reconciliation
+
+Migrations `20261205000000` and `20261205010000` were applied to production
+Supabase on 2026-12-05 and recorded in `supabase_migrations.schema_migrations`.
+Rollback checks before and after deployment covered pending requests after QR
+redemption, moderation retries, and access to the refresh signal for room
+members and outsiders. The deployment also reconciled older requests left
+pending by QR redemption.
+
+The client uses the room-scoped Realtime signal to refresh an open chat.
+Realtime delivery on physical devices remains to be verified.
+
 ### Migration squash
 
 Done twice (2026-08-26 and 2026-10-18), and the second time so that the result

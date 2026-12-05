@@ -128,6 +128,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen>
 
   PostDraftStore? _draftStore;
   String? _draftUser;
+  final _draftEditor = Object();
   Timer? _draftTimer;
   bool _draftReady = false;
   bool _draftChanged = false;
@@ -136,7 +137,9 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen>
   Future<void> _restoreDraft() async {
     try {
       final user = _draftUser;
-      final draft = user == null ? null : await _draftStore!.load(user);
+      final draft = user == null
+          ? null
+          : await _draftStore!.load(user, editor: _draftEditor);
       if (!mounted) return;
       if (draft != null) {
         _submissionToken = draft.token;
@@ -185,6 +188,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen>
                   if (slot is _PickedSlot) slot.pending,
               ],
             ),
+            editor: _draftEditor,
           )
           .catchError((Object _) {
             if (mounted) {
@@ -451,7 +455,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen>
         final user = _draftUser;
         if (user != null) {
           try {
-            await _draftStore!.clear(user);
+            await _draftStore!.clear(user, editor: _draftEditor);
           } catch (_) {}
         }
       }

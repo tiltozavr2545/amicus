@@ -8,8 +8,12 @@ class _Realtime implements RealtimeChannel {
   void Function(RealtimeSubscribeStatus, Object?)? statusChanged;
   void Function(Object?)? systemEvent;
   bool connected = false;
+  bool unsubscribed = false;
   ChannelResponse nextAck = ChannelResponse.ok;
   final List<Object> presenceWrites = [];
+  final changes = <PostgresChangeEvent, void Function(PostgresChangePayload)>{};
+  String? table;
+  PostgresChangeFilter? filter;
 
   @override
   bool get canPush => connected;
@@ -26,7 +30,12 @@ class _Realtime implements RealtimeChannel {
     String? table,
     PostgresChangeFilter? filter,
     required void Function(PostgresChangePayload) callback,
-  }) => this;
+  }) {
+    this.table = table;
+    this.filter = filter;
+    changes[event] = callback;
+    return this;
+  }
 
   @override
   RealtimeChannel onSystemEvents(void Function(Object?) callback) {
@@ -63,22 +72,28 @@ class _Realtime implements RealtimeChannel {
   }
 
   @override
-  Future<String> unsubscribe([Duration? timeout]) async => 'ok';
+  Future<String> unsubscribe([Duration? timeout]) async {
+    unsubscribed = true;
+    return 'ok';
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _RealtimeSupabase implements SupabaseClient {
-  _RealtimeSupabase(this.testChannel);
+  _RealtimeSupabase(this.testChannel, {this.visibility});
 
   final RealtimeChannel testChannel;
+  final RealtimeChannel? visibility;
 
   @override
   RealtimeChannel channel(
     String name, {
     RealtimeChannelConfig opts = const RealtimeChannelConfig(),
-  }) => testChannel;
+  }) => name.startsWith('room_message_visibility:')
+      ? visibility ?? testChannel
+      : testChannel;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -138,7 +153,11 @@ void main() {
 
   test('channel readiness follows database replication, not Phoenix join', () {
     final realtime = _Realtime();
-    final repo = RoomsRepository(_RealtimeSupabase(realtime), SignedUrlCache());
+    final visibility = _Realtime();
+    final repo = RoomsRepository(
+      _RealtimeSupabase(realtime, visibility: visibility),
+      SignedUrlCache(),
+    );
     var snapshots = 0;
     final unsubscribe = repo.subscribeToMessages(
       roomId: 'room',
@@ -155,6 +174,46 @@ void main() {
     }
     expect(snapshots, 2);
     unsubscribe();
+  });
+
+  test('room visibility changes refresh without a message update', () {
+    final messages = _Realtime();
+    final visibility = _Realtime();
+    final repo = RoomsRepository(
+      _RealtimeSupabase(messages, visibility: visibility),
+      SignedUrlCache(),
+    );
+    var snapshots = 0;
+    final unsubscribe = repo.subscribeToMessages(
+      roomId: 'room',
+      onInsert: (_) => fail('A visibility change is not a new message'),
+      onUpdate: (_) => fail('A visibility change does not include the message'),
+      onReady: () => snapshots++,
+    );
+
+    expect(visibility.table, 'room_message_visibility_changes');
+    expect(visibility.filter?.column, 'room_id');
+    expect(visibility.filter?.value, 'room');
+    for (final event in [
+      PostgresChangeEvent.insert,
+      PostgresChangeEvent.update,
+    ]) {
+      visibility.changes[event]!(
+        PostgresChangePayload(
+          schema: 'public',
+          table: visibility.table!,
+          commitTimestamp: DateTime.utc(2026, 12, 5),
+          eventType: event,
+          newRecord: const {'room_id': 'room'},
+          oldRecord: const {},
+          errors: null,
+        ),
+      );
+    }
+    expect(snapshots, 2);
+    unsubscribe();
+    expect(messages.unsubscribed, isTrue);
+    expect(visibility.unsubscribed, isTrue);
   });
 
   group('roomDisplayName', () {

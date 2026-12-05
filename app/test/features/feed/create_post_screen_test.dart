@@ -85,20 +85,24 @@ class _FakeFeedRepository implements FeedRepository {
 class _Drafts extends PostDraftStore {
   PostDraft? value;
   bool failRead = false;
+  Object? _editor;
 
   @override
-  Future<PostDraft?> load(String user) async {
+  Future<PostDraft?> load(String user, {Object? editor}) async {
+    _editor = editor;
     if (failRead) throw StateError('Media is unavailable');
     return value;
   }
 
   @override
-  Future<void> save(String user, PostDraft draft) async {
+  Future<void> save(String user, PostDraft draft, {Object? editor}) async {
+    if (editor != null && !identical(_editor, editor)) return;
     value = draft;
   }
 
   @override
-  Future<void> clear(String user) async {
+  Future<void> clear(String user, {Object? editor}) async {
+    if (editor != null && !identical(_editor, editor)) return;
     value = null;
   }
 }
@@ -130,6 +134,31 @@ Future<void> _tapSave(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('a prior publication leaves a newer saved draft intact', (
+    tester,
+  ) async {
+    final oldPublish = Completer<void>();
+    final firstRepo = _FakeFeedRepository()..publication = oldPublish;
+    final drafts = _Drafts();
+    await tester.pumpWidget(_wrap(firstRepo, drafts: drafts));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'First post');
+    await _tapPublish(tester);
+    expect(firstRepo.texts, ['First post']);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await tester.pumpWidget(_wrap(_FakeFeedRepository(), drafts: drafts));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'New draft');
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(drafts.value?.text, 'New draft');
+
+    oldPublish.complete();
+    await tester.pump();
+    expect(drafts.value?.text, 'New draft');
+  });
+
   testWidgets('Closing after a restore failure preserves the saved draft', (
     tester,
   ) async {

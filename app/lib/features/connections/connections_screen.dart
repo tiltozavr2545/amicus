@@ -417,6 +417,7 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
     if (confirmed != true && container.read(currentUserIdProvider) == userId) {
       // The other phone may have finished while the last status poll was in flight.
       container.invalidate(friendsProvider);
+      container.invalidate(connectionRequestsProvider);
       container.read(feedRefreshTickProvider.notifier).bump();
     }
   }

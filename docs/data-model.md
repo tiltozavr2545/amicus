@@ -20,7 +20,8 @@ Tables: `users`, `user_moderation`, `connections`, `connection_requests`, `invit
 `profile_photos`, `reactions`, `comments`, `muted_users`, `blocked_users`,
 `favorite_users`, `device_tokens`, `notification_outbox`,
 `notification_preferences`, `user_activity`, `rooms`, `room_members`,
-`room_messages`, `content_reports`, `push_registration_status`.
+`room_messages`, `room_message_visibility_changes`, `room_wallpapers`,
+`connection_qr_codes`, `content_reports`, `push_registration_status`.
 
 ## App version and the update notification
 
@@ -576,6 +577,13 @@ can edit the caption during the usual edit window. Author and moderator
 deletion clear the voice reference with the rest of the message, and the same
 orphan cleanup job collects an unreferenced object. The moderation console
 can play the recording associated with a report while its message exists.
+
+When a moderator changes a room message, `moderate_content()` updates a
+room-scoped revision in the same transaction. The Realtime signal contains
+no message body and is readable by current room members. It triggers the
+same reconciliation used for reconnects, including removing hidden messages
+from the playback queue. Repeating a moderation action on a message already
+in the requested state leaves the revision and author notifications untouched.
 
 ### Shared wallpaper
 
@@ -1228,6 +1236,11 @@ An existing connection leaves the code available. The original scanner can
 retry while the redeemed code is still current and unexpired. Other scanners
 receive an already-used error. Manual invite codes continue to use
 `invite_links`.
+
+QR redemption also marks any pending requests between the pair as accepted
+in the same transaction. Request creation and QR redemption serialize for
+each pair, so a request in flight cannot be left pending behind a new
+connection. Existing QR connections are reconciled on migration.
 
 ## Storage
 

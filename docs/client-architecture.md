@@ -174,9 +174,12 @@ is debounced for 250 ms, with an immediate flush on leaving the screen or
 backgrounding the app. Attachment changes are saved immediately. Images and
 videos are copied out of picker temporary storage; order, audience, media tokens
 and the submission idempotency token are restored with the text. A successful
-publication clears the draft; failed publication retains it. Editing a published
-post does not replace the new-post draft. Account deletion removes that account's
-draft; sign-out retains it for the same account, with separate storage for others.
+publication clears the draft if its editor still owns it. Reopening the composer
+claims the draft before restoring it, so completion of an earlier publication
+cannot remove files the reopened editor still uses. Failed publication retains
+the draft. Editing a published post keeps the new-post draft separate. Account
+deletion removes that account's draft. Sign-out retains it for the same
+account, with separate storage for others.
 
 The storage implementation is `lib/features/feed/post_draft_store.dart`. Writes
 are serialized; media are staged before metadata is replaced. Removing an

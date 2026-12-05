@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:amicus/features/auth/auth_providers.dart';
 import 'package:amicus/features/connections/connection_qr_repository.dart';
 import 'package:amicus/features/connections/connection_qr_screen.dart';
+import 'package:amicus/features/connections/connections_repository.dart';
 import 'package:amicus/features/feed/feed_repository.dart';
 import 'package:amicus/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -16,6 +17,7 @@ const _code = '0123456789abcdef0123456789abcdef';
 class _QrRepository implements ConnectionQrRepository {
   ConnectionQrStatus status = ConnectionQrStatus.pending;
   final redeemedCodes = <String>[];
+  int requestFetches = 0;
   Completer<String> redemption = Completer<String>();
 
   @override
@@ -72,6 +74,10 @@ class _Camera extends MobileScannerPlatform {
 Widget _app(_QrRepository repo, Widget screen) => ProviderScope(
   overrides: [
     connectionQrRepositoryProvider.overrideWithValue(repo),
+    connectionRequestsProvider.overrideWith((ref) async {
+      repo.requestFetches++;
+      return const [];
+    }),
     currentUserIdProvider.overrideWithValue('viewer'),
   ],
   child: MaterialApp(
@@ -94,6 +100,8 @@ void main() {
     final qrFinder = find.byType(QrImageView);
     expect(qrFinder, findsOneWidget);
     final container = ProviderScope.containerOf(tester.element(qrFinder));
+    await container.read(connectionRequestsProvider.future);
+    expect(repo.requestFetches, 1);
 
     repo.status = ConnectionQrStatus.connected;
     await tester.pump(const Duration(seconds: 3));
@@ -105,6 +113,8 @@ void main() {
       findsOneWidget,
     );
     expect(container.read(feedRefreshTickProvider), 1);
+    await container.read(connectionRequestsProvider.future);
+    expect(repo.requestFetches, 2);
   });
 
   testWidgets(

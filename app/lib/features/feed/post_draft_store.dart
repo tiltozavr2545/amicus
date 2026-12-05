@@ -26,6 +26,7 @@ class PostDraftStore {
     : _directory = directory ?? getApplicationSupportDirectory;
   final Future<Directory> Function() _directory;
   Future<void> _pending = Future.value();
+  final _editors = <String, Object>{};
 
   Future<T> _serial<T>(Future<T> Function() work) {
     final result = _pending.then((_) => work());
@@ -37,7 +38,8 @@ class PostDraftStore {
     '${(await _directory()).path}/post_drafts/${Uri.encodeComponent(user)}',
   );
 
-  Future<PostDraft?> load(String user) => _serial(() async {
+  Future<PostDraft?> load(String user, {Object? editor}) => _serial(() async {
+    if (editor != null) _editors[user] = editor;
     final folder = await _folder(user);
     final file = File('${folder.path}/draft.json');
     if (!file.existsSync()) return null;
@@ -71,65 +73,71 @@ class PostDraftStore {
     );
   });
 
-  Future<void> save(String user, PostDraft draft) => _serial(() async {
-    final folder = await _folder(user);
-    if (draft.text.isEmpty && draft.media.isEmpty) {
-      if (folder.existsSync()) await folder.delete(recursive: true);
-      return;
-    }
-    await folder.create(recursive: true);
-    final retained = <String>{'draft.json'};
-    for (final item in draft.media) {
-      final name = '${item.mediaClientToken}.${item.ext}';
-      retained.add(name);
-      final target = File('${folder.path}/$name');
-      if (!target.existsSync()) {
-        final staging = File('${target.path}.tmp');
-        switch (item.source) {
-          case MediaBytes(:final bytes):
-            await staging.writeAsBytes(bytes, flush: true);
-          case MediaFile(:final path):
-            await File(path).copy(staging.path);
+  Future<void> save(String user, PostDraft draft, {Object? editor}) =>
+      _serial(() async {
+        if (editor != null && !identical(_editors[user], editor)) return;
+        final folder = await _folder(user);
+        if (draft.text.isEmpty && draft.media.isEmpty) {
+          if (folder.existsSync()) await folder.delete(recursive: true);
+          return;
         }
-        await staging.rename(target.path);
-      }
-      if (item.posterBytes case final bytes?) {
-        final name = '${item.mediaClientToken}.poster';
-        retained.add(name);
-        final poster = File('${folder.path}/$name');
-        if (!poster.existsSync()) {
-          await poster.writeAsBytes(bytes, flush: true);
+        await folder.create(recursive: true);
+        final retained = <String>{'draft.json'};
+        for (final item in draft.media) {
+          final name = '${item.mediaClientToken}.${item.ext}';
+          retained.add(name);
+          final target = File('${folder.path}/$name');
+          if (!target.existsSync()) {
+            final staging = File('${target.path}.tmp');
+            switch (item.source) {
+              case MediaBytes(:final bytes):
+                await staging.writeAsBytes(bytes, flush: true);
+              case MediaFile(:final path):
+                await File(path).copy(staging.path);
+            }
+            await staging.rename(target.path);
+          }
+          if (item.posterBytes case final bytes?) {
+            final name = '${item.mediaClientToken}.poster';
+            retained.add(name);
+            final poster = File('${folder.path}/$name');
+            if (!poster.existsSync()) {
+              await poster.writeAsBytes(bytes, flush: true);
+            }
+          }
         }
-      }
-    }
-    final temporary = File('${folder.path}/draft.tmp');
-    await temporary.writeAsString(
-      jsonEncode({
-        'token': draft.token,
-        'text': draft.text,
-        'visibility': draft.visibility.dbValue,
-        'media': [
-          for (final item in draft.media)
-            {
-              'token': item.mediaClientToken,
-              'ext': item.ext,
-              'video': item.mediaType == MediaType.video,
-            },
-        ],
-      }),
-      flush: true,
-    );
-    await temporary.rename('${folder.path}/draft.json');
-    await for (final file in folder.list()) {
-      if (file is File && !retained.contains(file.uri.pathSegments.last)) {
-        await file.delete();
-      }
-    }
-  });
+        final temporary = File('${folder.path}/draft.tmp');
+        await temporary.writeAsString(
+          jsonEncode({
+            'token': draft.token,
+            'text': draft.text,
+            'visibility': draft.visibility.dbValue,
+            'media': [
+              for (final item in draft.media)
+                {
+                  'token': item.mediaClientToken,
+                  'ext': item.ext,
+                  'video': item.mediaType == MediaType.video,
+                },
+            ],
+          }),
+          flush: true,
+        );
+        await temporary.rename('${folder.path}/draft.json');
+        await for (final file in folder.list()) {
+          if (file is File && !retained.contains(file.uri.pathSegments.last)) {
+            await file.delete();
+          }
+        }
+      });
 
-  Future<void> clear(String user) => _serial(() async {
+  /// A publication can only clear the draft of the editor that started it.
+  /// A newer editor may still be using the files before its first autosave.
+  Future<void> clear(String user, {Object? editor}) => _serial(() async {
+    if (editor != null && !identical(_editors[user], editor)) return;
     final folder = await _folder(user);
     if (folder.existsSync()) await folder.delete(recursive: true);
+    _editors.remove(user);
   });
 }
 

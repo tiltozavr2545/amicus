@@ -39,11 +39,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _Drafts extends PostDraftStore {
   @override
-  Future<PostDraft?> load(String user) async => null;
+  Future<PostDraft?> load(String user, {Object? editor}) async => null;
   @override
-  Future<void> save(String user, PostDraft draft) async {}
+  Future<void> save(String user, PostDraft draft, {Object? editor}) async {}
   @override
-  Future<void> clear(String user) async {}
+  Future<void> clear(String user, {Object? editor}) async {}
 }
 
 class _Feed implements FeedRepository {

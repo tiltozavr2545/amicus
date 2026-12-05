@@ -166,7 +166,7 @@ moderationRouter.get('/reports', async (req, res, next) => {
     // Whether the object still exists and whether it's already hidden —
     // otherwise the queue can't tell "needs handling" from "already handled,
     // the report just remains".
-    const state = new Map<string, { exists: boolean; hidden: boolean }>();
+    const hiddenByTarget = new Map<string, boolean>();
     for (const kind of ['post', 'comment', 'room_message'] as const) {
       const ids = [
         ...new Set(
@@ -174,17 +174,18 @@ moderationRouter.get('/reports', async (req, res, next) => {
         ),
       ];
       if (ids.length === 0) continue;
-      const found = await fetchOnce<{ id: string; hidden_at: string | null }>(
+      const found = await fetchOnce<{
+        id: string;
+        hidden_at: string | null;
+        deleted_at?: string | null;
+      }>(
         TARGET_TABLES[kind],
-        'id, hidden_at',
+        kind === 'post' ? 'id, hidden_at' : 'id, hidden_at, deleted_at',
         (q) => q.in('id', ids),
       );
-      const byId = new Map(found.map((f) => [f.id, f.hidden_at]));
-      for (const id of ids) {
-        state.set(`${kind}:${id}`, {
-          exists: byId.has(id),
-          hidden: byId.get(id) != null,
-        });
+      for (const target of found) {
+        if (target.deleted_at != null) continue;
+        hiddenByTarget.set(`${kind}:${target.id}`, target.hidden_at != null);
       }
     }
 
@@ -225,7 +226,6 @@ moderationRouter.get('/reports', async (req, res, next) => {
     const reports: ReportRow[] = rows
       .map((r) => {
         const key = `${r.target_kind}:${r.target_id}`;
-        const known = state.get(key);
         return {
           id: r.id,
           reporterId: r.reporter_id,
@@ -242,9 +242,8 @@ moderationRouter.get('/reports', async (req, res, next) => {
             : false,
           targetSnapshot: r.target_snapshot,
           media: media.get(key) ?? [],
-          targetExists:
-            r.target_kind === 'user' ? true : (known?.exists ?? false),
-          targetHidden: known?.hidden ?? false,
+          targetExists: r.target_kind === 'user' || hiddenByTarget.has(key),
+          targetHidden: hiddenByTarget.get(key) ?? false,
           reportsOnTarget: perTarget.get(key) ?? 1,
           reporterTotal: byReporter.get(r.reporter_id)?.total ?? 1,
           reporterRejected: byReporter.get(r.reporter_id)?.rejected ?? 0,

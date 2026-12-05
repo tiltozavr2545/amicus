@@ -1833,6 +1833,39 @@ void main() {
     expect(_messageText('Old history'), findsNothing);
   });
 
+  testWidgets('a moderation refresh removes a hidden voice message', (
+    tester,
+  ) async {
+    final hidden = RoomMessage(
+      id: 'hidden-voice',
+      roomId: _room.id,
+      authorId: 'anya',
+      text: 'Hidden voice caption',
+      createdAt: DateTime(2026, 8, 26),
+      voice: VoiceMessage(
+        storagePath: 'voice.m4a',
+        duration: const Duration(seconds: 16),
+        waveform: List.filled(voiceWaveformBars, 8),
+      ),
+    );
+    final visible = _message(
+      id: 'visible',
+      authorId: 'anya',
+      text: 'Still here',
+    );
+    final repo = _FakeRoomsRepository(messages: [visible, hidden]);
+    await tester.pumpWidget(_wrap(repo));
+    await tester.pumpAndSettle();
+    expect(find.byType(VoiceMessagePlayer), findsOneWidget);
+
+    repo.messages = [visible];
+    repo.onReady!();
+    await tester.pumpAndSettle();
+    expect(_messageText('Still here'), findsOneWidget);
+    expect(_messageText('Hidden voice caption'), findsNothing);
+    expect(find.byType(VoiceMessagePlayer), findsNothing);
+  });
+
   testWidgets('a deletion that happened while away lands as a tombstone', (
     tester,
   ) async {

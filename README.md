@@ -9,8 +9,8 @@ A pilot/portfolio project (originally developed under the working name "Круг
 ## Status
 
 The release candidate in this checkout is **0.20.0 (build 82)**. Android
-builds go to Google Play closed testing (`alpha`), and iOS builds go through
-TestFlight separately.
+builds go to Google Play closed testing (`alpha`) and GitHub Releases as
+a universal APK. iOS builds go through TestFlight separately.
 Check delivery and availability for each channel in the
 [release runbook](docs/operations.md#release).
 
@@ -20,10 +20,13 @@ Check delivery and availability for each channel in the
 - Manage your gallery from the camera button and edit your name from the
   profile toolbar. The first photo in a new upload becomes your avatar.
 - Connect in person by showing or scanning a one-time QR code from the
-  **Connections** toolbar. Invite codes are also available. Open profiles
+  **Connections** toolbar. Scanning clears pending requests between the pair.
+  Invite codes are also available. Open profiles
   from post author blocks or Connection rows, and pull down to refresh
   Connections and incoming requests.
-- Local post drafts restore text, audience and ordered attachments after leaving or restarting; successful publication clears the draft
+- Local post drafts restore text, audience and ordered attachments after
+  leaving or restarting. A successful publication clears its draft unless
+  you have already reopened the editor.
 - Feed: text and up to 20 photos/videos per post, reactions, comments with
   replies (one level of nesting). New-post notifications open and refresh
   the top of the feed.
@@ -31,8 +34,8 @@ Check delivery and availability for each channel in the
 - Rooms: realtime chats with unread counts, delivery/read receipts, presence,
   typing and push notifications; up to 10 photos/videos per message, quoted
   replies, editing your messages within 48 hours, and per-room notification
-  muting. Reconnecting recovers missed messages and refreshes edits and
-  moderation changes. Incoming messages keep your reading position in older
+  muting. Open chats refresh after moderation, and reconnecting recovers missed
+  messages and edits. Incoming messages keep your reading position in older
   history. Open a member's profile from a message or a direct-chat header.
 - Direct chats support voice messages up to five minutes long, with an
   optional caption, a local draft and waveform trimming. The compact player

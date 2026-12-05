@@ -1294,9 +1294,9 @@ class RoomsRepository {
   /// applied on top of it per subscriber, so another room's traffic cannot
   /// reach this channel even if the filter were wrong.
   ///
-  /// [onReady] runs after PostgreSQL has enabled live changes. The channel
-  /// join acknowledgement can arrive before replication is ready, so that
-  /// earlier event would leave a gap between the HTTP snapshot and live rows.
+  /// [onReady] refreshes the snapshot after replication starts and whenever
+  /// moderation changes visibility. A hidden row cannot emit its own update
+  /// to a client that can no longer read it.
   void Function() subscribeToMessages({
     required String roomId,
     required void Function(RoomMessage message) onInsert,
@@ -1330,7 +1330,32 @@ class RoomsRepository {
           if (_postgresChangesReady(payload)) onReady();
         })
         .subscribe();
-    return () => channel.unsubscribe();
+    // Keep this binding separate so a server running an older schema can
+    // still subscribe to ordinary message events.
+    final visibility = _client
+        .channel('room_message_visibility:$roomId')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'room_message_visibility_changes',
+          filter: filter,
+          callback: (_) => onReady(),
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.update,
+          schema: 'public',
+          table: 'room_message_visibility_changes',
+          filter: filter,
+          callback: (_) => onReady(),
+        )
+        .onSystemEvents((payload) {
+          if (_postgresChangesReady(payload)) onReady();
+        })
+        .subscribe();
+    return () {
+      unawaited(channel.unsubscribe());
+      unawaited(visibility.unsubscribe());
+    };
   }
 
   /// Who is in this room's chat right now, and who is typing in it.

@@ -17,6 +17,7 @@ import 'connections_repository.dart';
 void _refreshConnections(ProviderContainer container, String? userId) {
   if (container.read(currentUserIdProvider) != userId) return;
   container.invalidate(friendsProvider);
+  container.invalidate(connectionRequestsProvider);
   container.read(feedRefreshTickProvider.notifier).bump();
 }
 

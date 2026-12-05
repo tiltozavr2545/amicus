@@ -85,6 +85,26 @@ void main() {
   );
 
   test(
+    'Reopening protects the draft before the new editor can autosave',
+    () async {
+      final previous = Object();
+      final current = Object();
+      await store.load('alice', editor: previous);
+      await store.save('alice', draft(), editor: previous);
+      await store.load('alice', editor: current);
+
+      await store.clear('alice', editor: previous);
+      await store.save('alice', draft(text: 'Stale'), editor: previous);
+      expect((await store.load('alice'))?.text, 'Story');
+
+      await store.save('alice', draft(text: 'Fresh'), editor: current);
+      expect((await store.load('alice'))?.text, 'Fresh');
+      await store.clear('alice', editor: current);
+      expect(await store.load('alice'), isNull);
+    },
+  );
+
+  test(
     'Removing an attachment deletes its private copy and an empty draft clears everything',
     () async {
       await store.save(
