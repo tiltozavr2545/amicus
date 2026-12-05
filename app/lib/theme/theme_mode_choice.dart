@@ -8,6 +8,7 @@ import '../features/profile/profile_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../shared/system_accounts.dart';
 import '../shared/tap_streak.dart';
+import 'amicus_theme.dart';
 import 'theme_mode_provider.dart';
 
 /// Preserve the six-change shortcut when choosing appearance in Settings.
@@ -53,6 +54,7 @@ class ThemeModeChoice extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     return DropdownButton<ThemeMode>(
+      borderRadius: AmicusTheme.popupBorderRadius,
       isExpanded: true,
       style: Theme.of(context).textTheme.bodyLarge,
       itemHeight: null,

@@ -20,7 +20,8 @@ Tables: `users`, `user_moderation`, `connections`, `connection_requests`, `invit
 `profile_photos`, `reactions`, `comments`, `muted_users`, `blocked_users`,
 `favorite_users`, `device_tokens`, `notification_outbox`,
 `notification_preferences`, `user_activity`, `rooms`, `room_members`,
-`room_messages`, `content_reports`, `push_registration_status`.
+`room_messages`, `room_message_visibility_changes`, `room_wallpapers`,
+`connection_qr_codes`, `content_reports`, `push_registration_status`.
 
 ## App version and the update notification
 
@@ -314,6 +315,10 @@ call returns the existing one. A group room without a name is called by
 listing its members — that's also computed on the client, because storing the
 list would freeze it: names change, and so does membership.
 
+The group composer uses `create_room_once()` with a caller-scoped token.
+The room and token are committed together, so retrying the same request
+returns the original room.
+
 A direct room does have an owner in the schema (it's just the lowest `seq`;
 the schema has no "ownerless" case), but **the UI doesn't show it**: there's
 nothing for the owner to do there — no adding, removing or renaming — and a
@@ -552,6 +557,48 @@ but one row — while `delete_own_room_message()` now also removes attachments,
 returning the orphaned paths: the client deletes the objects AFTER writing the
 row (`deleteRowsThenObjects`), as everywhere else.
 
+### Voice messages
+
+Migration `20261204000000` adds `room_messages.voice`. It contains an
+AAC/M4A object path, the duration in milliseconds and a 48-bar waveform.
+It travels with the message row in Realtime and is separate from the photo
+and video attachment array. The message text holds the optional caption.
+The database allows a voice message
+only in a direct room and limits its declared duration to five minutes.
+The row constraint binds the object path to its room, author and send token.
+`my_rooms()` returns `last_message_has_voice` for the room preview. The
+client also uses the presence of that field to tell when the server supports
+the microphone.
+
+Audio uses the private message storage prefix. Signing an audio URL requires
+room membership and a live, visible message referencing the object. An issued
+URL is valid until it expires or the object is removed. The sender
+can edit the caption during the usual edit window. Author and moderator
+deletion clear the voice reference with the rest of the message, and the same
+orphan cleanup job collects an unreferenced object. The moderation console
+can play the recording associated with a report while its message exists.
+
+When a moderator changes a room message, `moderate_content()` updates a
+room-scoped revision in the same transaction. The Realtime signal contains
+no message body and is readable by current room members. It triggers the
+same reconciliation used for reconnects, including removing hidden messages
+from the playback queue. Repeating a moderation action on a message already
+in the requested state leaves the revision and author notifications untouched.
+
+### Shared wallpaper
+
+Each room has at most one shared wallpaper in `room_wallpapers`. Either
+participant can change it in a direct chat. In a group, that action belongs to
+the room owner. `set_room_wallpaper()` checks membership, editing rights,
+write restrictions, and the uploaded PNG before changing the reference.
+Only members can read the row and sign a URL for the active image. Resetting
+the shared wallpaper publishes an update with a null path. Chat clients
+refetch on changes and after their Realtime subscription reconnects.
+
+The private object lives at `wallpapers/<room-id>/<uploader-id>/<token>.png`.
+The orphan reaper collects abandoned, replaced, and cleared images after its
+usual age cutoff. Personal wallpapers and feed wallpapers live on the device.
+
 ### Editing a message
 
 You can edit your own message for 48 hours after sending — both text and
@@ -784,10 +831,8 @@ one publish, one push, and a missed push is cheaper than an extra one.
 
 ## Connection requests
 
-`connection_requests` (20260828140000) is the second way to make a Connection
-and the first one that doesn't require meeting in person. The first way, the
-invite code (`activate_invite_link()`), remains the main one: a connection in
-this app is about people you know personally.
+`connection_requests` (20260828140000) lets members of a shared room become
+Connections without exchanging an invite code or a QR code.
 
 **A request can be sent ONLY to someone you share a room with.** It's a narrow
 door, and that's the whole idea: a room is assembled by its owner from THEIR
@@ -1128,17 +1173,9 @@ invariant.
 
 ## Invite links
 
-`connections.method` records how the connection was made: `invite_link` (the
-only way the app makes one), `manual` (rows inserted by hand via the
-Management API — test data) and `qr_code`. The last one is **groundwork for a
-future feature**, not a working path: there is no QR scanning in the app
-(see [future-development.md](future-development.md)),
-`activate_invite_link()` always sets `invite_link`, and not a single live row
-with `qr_code` came through the app. Manual inserts used to be labelled with
-exactly that value — i.e. they looked as if they had come through a
-nonexistent path — so 20260826130000 introduced a separate `manual` value,
-moved the existing such rows to it and left `qr_code` free until the feature
-itself appears.
+`connections.method` records how the connection was made. Invite activation
+writes `invite_link`, a QR scan writes `qr_code`, and a room request writes
+`connection_request`. Rows inserted by hand use `manual`.
 
 `activate_invite_link()` throws stable SQLSTATEs — `PT404` (not found),
 `PT409` (used), `PT422` (your own); the client maps them to ARB strings and
@@ -1183,6 +1220,27 @@ there: `.timeout()` stops waiting without cancelling the request, so tapping
 outcomes are deliberately not distinguished externally: "you are now
 connected with X" is true in both, while a separate code would answer the
 presenter's question about someone else's connection graph.
+
+## Connection QR codes
+
+Migration `20261202000000` introduces a private `connection_qr_codes` table
+with one row per owner. The QR payload contains only an Amicus prefix and a
+128-bit code. `create_connection_qr()` returns the current usable code or
+issues a new one with a five-minute lifetime. The display checks its status
+with `get_connection_qr_status()`, scoped to the caller's own code.
+
+`redeem_connection_qr()` locks the code row, checks expiry and the pair's
+block status, and creates the ordered connection and records redemption in
+one transaction. It rejects self-redemption and respects write restrictions.
+An existing connection leaves the code available. The original scanner can
+retry while the redeemed code is still current and unexpired. Other scanners
+receive an already-used error. Manual invite codes continue to use
+`invite_links`.
+
+QR redemption also marks any pending requests between the pair as accepted
+in the same transaction. Request creation and QR redemption serialize for
+each pair, so a request in flight cannot be left pending behind a new
+connection. Existing QR connections are reconciled on migration.
 
 ## Storage
 
@@ -1275,15 +1333,14 @@ Objects that no row references are swept out by `reap-orphaned-media`
 (20260823110000) — the row limits "20 media per post" and "80 photos" count
 tables and don't look into the bucket, and uploading happens BEFORE rows are
 inserted, so every abandoned draft leaves behind whatever it managed to
-upload. The reaper has three branches, one per form of the question "does
+upload. The reaper checks four forms of the question "does
 anything still reference this file":
 `posts/` and `avatars/` ask the `post_media`/`profile_photos` rows,
 `messages/` (20260828120000) the jsonb inside `room_messages`, `rooms/`
-(20260829110000) the `rooms.avatar_path` column. The last one was added last,
-and for good reason: a deleted room's avatar wasn't merely uncollected but
-UNREACHABLE — both of its storage policies compute the right via
-`owns_room()`, i.e. via a row in `room_members`, which an empty room no longer
-has, so the object could be neither read, nor deleted, nor found. The one-day
+(20260829110000) the `rooms.avatar_path` column, and `wallpapers/`
+(20261204100000) the `room_wallpapers.storage_path` column. A deleted room's
+avatar previously became unreachable because its storage policies check
+`owns_room()` and the room no longer had members. The one-day
 threshold is shared and protects a fresh upload whose row will appear a second
 later. The schedule, the per-run limit and how to see what the job is about to
 delete are in [operations.md](operations.md).

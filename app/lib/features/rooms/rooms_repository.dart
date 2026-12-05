@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../shared/delete_order.dart';
 import '../../shared/media_bucket.dart';
@@ -13,6 +15,7 @@ import '../../shared/parse_timestamp.dart';
 import '../../shared/signed_url_cache.dart';
 import '../../shared/signed_urls.dart';
 import '../../shared/tolerant_upload.dart';
+import 'voice_message.dart';
 import '../auth/auth_providers.dart';
 
 /// One member of a room, as the room list and the members screen show them.
@@ -63,6 +66,8 @@ class Room {
     this.lastMessageText,
     this.lastMessageAuthorId,
     this.lastMessageHasMedia = false,
+    this.lastMessageHasVoice = false,
+    this.supportsVoiceMessages = false,
     this.unreadCount = 0,
     this.notificationsMuted = false,
   });
@@ -102,6 +107,8 @@ class Room {
   /// leaving a blank line where a caption would be, and what to write there
   /// is a matter of the reader's own language.
   final bool lastMessageHasMedia;
+  final bool lastMessageHasVoice;
+  final bool supportsVoiceMessages;
 
   /// Messages by other people since this viewer last read the room. Own
   /// messages never count — sending one is what produced it.
@@ -142,6 +149,8 @@ class Room {
     lastMessageText: row['last_message_text'] as String?,
     lastMessageAuthorId: row['last_message_author_id'] as String?,
     lastMessageHasMedia: row['last_message_has_media'] as bool? ?? false,
+    lastMessageHasVoice: row['last_message_has_voice'] as bool? ?? false,
+    supportsVoiceMessages: row.containsKey('last_message_has_voice'),
     unreadCount: (row['unread_count'] as num?)?.toInt() ?? 0,
     notificationsMuted: row['notifications_muted'] as bool? ?? false,
     members: [
@@ -193,6 +202,8 @@ class Room {
         other.lastMessageText != lastMessageText ||
         other.lastMessageAuthorId != lastMessageAuthorId ||
         other.lastMessageHasMedia != lastMessageHasMedia ||
+        other.lastMessageHasVoice != lastMessageHasVoice ||
+        other.supportsVoiceMessages != supportsVoiceMessages ||
         other.unreadCount != unreadCount ||
         other.notificationsMuted != notificationsMuted ||
         other.members.length != members.length) {
@@ -216,6 +227,8 @@ class Room {
     lastMessageText,
     lastMessageAuthorId,
     lastMessageHasMedia,
+    lastMessageHasVoice,
+    supportsVoiceMessages,
     unreadCount,
     notificationsMuted,
     Object.hashAll(members),
@@ -296,11 +309,13 @@ class RoomMessageReplyPreview {
     required this.hasMedia,
     required this.authorName,
     required this.isDeleted,
+    this.hasVoice = false,
   });
 
   final String id;
   final String text;
   final bool hasMedia;
+  final bool hasVoice;
   final String? authorName;
   final bool isDeleted;
 
@@ -309,6 +324,7 @@ class RoomMessageReplyPreview {
         id: row['id'] as String,
         text: row['text'] as String? ?? '',
         hasMedia: (row['media'] as List<dynamic>? ?? const []).isNotEmpty,
+        hasVoice: row['voice'] != null,
         authorName:
             (row['author'] as Map<String, dynamic>?)?['name'] as String?,
         isDeleted: row['deleted_at'] != null,
@@ -330,6 +346,7 @@ class RoomMessage {
     required this.text,
     required this.createdAt,
     this.media = const [],
+    this.voice,
     this.authorName,
     this.deletedAt,
     this.editedAt,
@@ -355,6 +372,7 @@ class RoomMessage {
   /// text-only message, and always empty on a tombstone — deleting a message
   /// drops its attachments in the same statement that blanks its text.
   final List<RoomMessageMedia> media;
+  final VoiceMessage? voice;
 
   /// Only ever set on a message read through [RoomsRepository.fetchMessages],
   /// which embeds it. A message arriving over realtime carries the raw row and
@@ -402,6 +420,7 @@ class RoomMessage {
         createdAt: createdAt,
         clientToken: clientToken ?? other.clientToken,
         media: media,
+        voice: voice,
         authorName: replace ? other.authorName : authorName ?? other.authorName,
         deletedAt: deletedAt,
         editedAt: editedAt,
@@ -423,6 +442,7 @@ class RoomMessage {
       for (final item in (row['media'] as List<dynamic>? ?? const []))
         RoomMessageMedia.fromJson(item as Map<String, dynamic>),
     ],
+    voice: VoiceMessage.fromJson(row['voice']),
     authorName: (row['author'] as Map<String, dynamic>?)?['name'] as String?,
     deletedAt: row['deleted_at'] == null
         ? null
@@ -594,8 +614,8 @@ String roomMessagePosterPath({
 /// own docs cover self-references (e.g. an employee's manager) with exactly
 /// the bare-column form used here, and it's the one that actually resolves
 /// to-one.
-const _replyToColumns =
-    'reply_to:reply_to_id(id, text, deleted_at, media, author:users(name))';
+// Wildcard selection includes optional voice metadata when the server has it.
+const _replyToColumns = 'reply_to:reply_to_id(*, author:users(name))';
 
 bool _postgresChangesReady(Object? payload) =>
     payload is Map<Object?, Object?> &&
@@ -646,12 +666,14 @@ class RoomsRepository {
   Future<String> createRoom({
     required List<String> memberIds,
     String? name,
+    String? clientToken,
   }) async {
     final id = await _client
         .rpc(
-          'create_room',
+          clientToken == null ? 'create_room' : 'create_room_once',
           params: {
             'p_member_ids': memberIds,
+            if (clientToken != null) 'p_client_token': clientToken,
             'p_name': (name != null && name.isNotEmpty) ? name : null,
           },
         )
@@ -753,6 +775,66 @@ class RoomsRepository {
     );
   }
 
+  Future<String?> fetchWallpaperPath(String roomId) async {
+    final row = await _client
+        .from('room_wallpapers')
+        .select('storage_path')
+        .eq('room_id', roomId)
+        .maybeSingle()
+        .timeout(networkTimeout);
+    return row?['storage_path'] as String?;
+  }
+
+  Future<void> setWallpaper(String roomId, Uint8List? bytes) async {
+    String? path;
+    if (bytes != null) {
+      final userId = _client.auth.currentUser!.id;
+      path = 'wallpapers/$roomId/$userId/${const Uuid().v4()}.png';
+      await uploadTolerant(
+        _client,
+        bucket: mediaBucket,
+        path: path,
+        bytes: bytes,
+        contentType: 'image/png',
+      );
+    }
+    await _client
+        .rpc(
+          'set_room_wallpaper',
+          params: {'p_room_id': roomId, 'p_storage_path': path},
+        )
+        .timeout(networkTimeout);
+  }
+
+  void Function() subscribeToWallpaper(String roomId, void Function() refresh) {
+    final filter = PostgresChangeFilter(
+      type: PostgresChangeFilterType.eq,
+      column: 'room_id',
+      value: roomId,
+    );
+    final channel = _client
+        .channel('room_wallpaper:$roomId')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'room_wallpapers',
+          filter: filter,
+          callback: (_) => refresh(),
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.update,
+          schema: 'public',
+          table: 'room_wallpapers',
+          filter: filter,
+          callback: (_) => refresh(),
+        )
+        .onSystemEvents((payload) {
+          if (_postgresChangesReady(payload)) refresh();
+        })
+        .subscribe();
+    return () => channel.unsubscribe();
+  }
+
   /// One page of a room's chat, newest first. [before] is the oldest message
   /// already on screen — the keyset cursor, same shape as the feed's.
   Future<List<RoomMessage>> fetchMessages({
@@ -839,7 +921,6 @@ class RoomsRepository {
     List<PickedMedia> media = const [],
     String? replyToId,
   }) async {
-    const columns = '*, author:users(name), $_replyToColumns';
     // Files first, row second, exactly as the composer publishes a post: the
     // row is what everyone else's screen reacts to, so it must not name bytes
     // that are not there yet. A send that dies in between leaves objects
@@ -856,6 +937,66 @@ class RoomsRepository {
         ),
       );
     }
+    return _insertMessage(
+      roomId: roomId,
+      authorId: authorId,
+      text: text,
+      clientToken: clientToken,
+      media: items,
+      replyToId: replyToId,
+    );
+  }
+
+  Future<RoomMessage> sendVoiceMessage({
+    required String roomId,
+    required String authorId,
+    required String text,
+    required String clientToken,
+    required String recordingToken,
+    required File file,
+    required Duration duration,
+    required List<int> waveform,
+    String? replyToId,
+  }) async {
+    final path = roomMessageMediaPath(
+      roomId: roomId,
+      authorId: authorId,
+      clientToken: clientToken,
+      mediaToken: recordingToken,
+      ext: 'm4a',
+    );
+    await uploadTolerantFile(
+      _client,
+      bucket: mediaBucket,
+      path: path,
+      file: file,
+      contentType: 'audio/mp4',
+    );
+    return _insertMessage(
+      roomId: roomId,
+      authorId: authorId,
+      text: text,
+      clientToken: clientToken,
+      media: const [],
+      voice: VoiceMessage(
+        storagePath: path,
+        duration: duration,
+        waveform: waveform,
+      ),
+      replyToId: replyToId,
+    );
+  }
+
+  Future<RoomMessage> _insertMessage({
+    required String roomId,
+    required String authorId,
+    required String text,
+    required String clientToken,
+    required List<RoomMessageMedia> media,
+    VoiceMessage? voice,
+    String? replyToId,
+  }) async {
+    const columns = '*, author:users(name), $_replyToColumns';
     try {
       final row = await _client
           .from('room_messages')
@@ -864,7 +1005,8 @@ class RoomsRepository {
             'author_id': authorId,
             'text': text,
             'client_token': clientToken,
-            'media': [for (final item in items) item.toJson()],
+            'media': [for (final item in media) item.toJson()],
+            if (voice != null) 'voice': voice.toJson(),
             if (replyToId != null) 'reply_to_id': replyToId,
           })
           .select(columns)
@@ -1152,9 +1294,9 @@ class RoomsRepository {
   /// applied on top of it per subscriber, so another room's traffic cannot
   /// reach this channel even if the filter were wrong.
   ///
-  /// [onReady] runs after PostgreSQL has enabled live changes. The channel
-  /// join acknowledgement can arrive before replication is ready, so that
-  /// earlier event would leave a gap between the HTTP snapshot and live rows.
+  /// [onReady] refreshes the snapshot after replication starts and whenever
+  /// moderation changes visibility. A hidden row cannot emit its own update
+  /// to a client that can no longer read it.
   void Function() subscribeToMessages({
     required String roomId,
     required void Function(RoomMessage message) onInsert,
@@ -1188,7 +1330,32 @@ class RoomsRepository {
           if (_postgresChangesReady(payload)) onReady();
         })
         .subscribe();
-    return () => channel.unsubscribe();
+    // Keep this binding separate so a server running an older schema can
+    // still subscribe to ordinary message events.
+    final visibility = _client
+        .channel('room_message_visibility:$roomId')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'room_message_visibility_changes',
+          filter: filter,
+          callback: (_) => onReady(),
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.update,
+          schema: 'public',
+          table: 'room_message_visibility_changes',
+          filter: filter,
+          callback: (_) => onReady(),
+        )
+        .onSystemEvents((payload) {
+          if (_postgresChangesReady(payload)) onReady();
+        })
+        .subscribe();
+    return () {
+      unawaited(channel.unsubscribe());
+      unawaited(visibility.unsubscribe());
+    };
   }
 
   /// Who is in this room's chat right now, and who is typing in it.

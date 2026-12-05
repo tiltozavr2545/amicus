@@ -125,6 +125,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteSectionTitle => 'Invite';
 
   @override
+  String get qrConnectionsTooltip => 'Connect by QR code';
+
+  @override
+  String get qrShowTitle => 'Show QR code';
+
+  @override
+  String get qrScanTitle => 'Scan QR code';
+
+  @override
+  String get qrShowInstructions =>
+      'Ask the other person to scan this code in Amicus to connect with you.';
+
+  @override
+  String get qrScanInstructions =>
+      'Point your camera at the other person’s Amicus QR code to connect.';
+
+  @override
+  String get qrValidityMessage =>
+      'Valid for up to 5 minutes. The code can be used once.';
+
+  @override
+  String get qrConnectionAddedMessage =>
+      'Your new connection is in your Connections list.';
+
+  @override
+  String get qrExpiredMessage => 'This QR code has expired.';
+
+  @override
+  String get qrNewCodeButton => 'Get a new QR code';
+
+  @override
+  String get qrCreateError => 'Couldn\'t create a QR code.';
+
+  @override
+  String get qrRedeemError =>
+      'Couldn\'t connect. Check your internet connection and try again.';
+
+  @override
+  String get qrInvalidError =>
+      'Scan the QR code shown under Connections in Amicus.';
+
+  @override
+  String get qrUnavailableError =>
+      'This QR code is unavailable. Try scanning a new code.';
+
+  @override
+  String get qrUsedError =>
+      'This QR code has already been used. Ask for a new code.';
+
+  @override
+  String get qrOwnError =>
+      'That’s your QR code. Scan the other person’s code to connect.';
+
+  @override
+  String get qrCameraPermissionError =>
+      'Allow Amicus to use the camera in your device settings to scan a QR code.';
+
+  @override
+  String get qrCameraUnavailableError =>
+      'Couldn\'t open the camera. Try again.';
+
+  @override
+  String get qrTryAgainButton => 'Try again';
+
+  @override
+  String get qrScanAgainButton => 'Scan again';
+
+  @override
+  String get qrDoneButton => 'Done';
+
+  @override
   String get copyTooltip => 'Copy';
 
   @override
@@ -535,6 +606,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearanceSectionTitle => 'Appearance';
 
   @override
+  String get accentColorLabel => 'Accent color';
+
+  @override
+  String get accentHexLabel => 'HEX color';
+
+  @override
+  String get accentVioletLabel => 'Violet';
+
+  @override
+  String get accentBlueLabel => 'Blue';
+
+  @override
+  String get accentTealLabel => 'Teal';
+
+  @override
+  String get accentAmberLabel => 'Amber';
+
+  @override
+  String get accentRoseLabel => 'Rose';
+
+  @override
+  String get appearanceDefaultLabel => 'Default';
+
+  @override
+  String get feedWallpaperLabel => 'Feed wallpaper';
+
+  @override
+  String get chatWallpaperLabel => 'Chat wallpaper';
+
+  @override
+  String get wallpaperPhotoLabel => 'Photo from gallery';
+
+  @override
+  String get wallpaperPersonalLabel => 'Only for me';
+
+  @override
+  String get wallpaperForBothLabel => 'For both participants';
+
+  @override
+  String get wallpaperForEveryoneLabel => 'For everyone in the room';
+
+  @override
+  String get wallpaperPickLabel => 'Choose photo';
+
+  @override
+  String get wallpaperPickPersonalLabel => 'Choose photo for myself';
+
+  @override
+  String get wallpaperPickForBothLabel => 'Choose photo for both';
+
+  @override
+  String get wallpaperPickForEveryoneLabel => 'Choose photo for everyone';
+
+  @override
+  String get wallpaperResetLabel => 'Restore default wallpaper';
+
+  @override
+  String get wallpaperClearPersonalLabel => 'Remove personal wallpaper';
+
+  @override
+  String get wallpaperClearSharedLabel => 'Remove shared wallpaper';
+
+  @override
+  String get wallpaperSaveError => 'Couldn’t change the wallpaper. Try again.';
+
+  @override
   String get themeLabel => 'Theme';
 
   @override
@@ -789,6 +926,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sendMessageTooltip => 'Send';
+
+  @override
+  String get voiceMessageLabel => 'Voice message';
+
+  @override
+  String get voiceRecord => 'Record voice message';
+
+  @override
+  String get voiceFinishRecording => 'Finish recording';
+
+  @override
+  String get voiceCancelRecording => 'Cancel recording';
+
+  @override
+  String get voiceDeleteDraft => 'Delete recording';
+
+  @override
+  String get voiceCaptionHint => 'Add a caption';
+
+  @override
+  String get voiceReplyDraft => 'Replying to a message';
+
+  @override
+  String get voicePlay => 'Play voice message';
+
+  @override
+  String get voicePause => 'Pause voice message';
+
+  @override
+  String get voicePlaybackSpeed => 'Playback speed';
+
+  @override
+  String get voiceMicrophoneDenied =>
+      'Allow microphone access in Settings to record a voice message.';
+
+  @override
+  String get voiceTooShort =>
+      'The recording is too short. Try recording again.';
+
+  @override
+  String get voiceRecordError => 'Couldn\'t record a voice message. Try again.';
+
+  @override
+  String get voiceDraftError =>
+      'Couldn\'t save the voice draft on this device.';
+
+  @override
+  String get voicePlaybackError =>
+      'Couldn\'t play the voice message. Try again.';
+
+  @override
+  String voiceTrimAt(String time) {
+    return 'Trim at $time';
+  }
+
+  @override
+  String voiceSeekPosition(String time) {
+    return 'Playback position $time';
+  }
 
   @override
   String get attachMediaTooltip => 'Attach a photo or video';

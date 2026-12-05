@@ -32,10 +32,17 @@ Future<void> uploadTolerant(
   required String bucket,
   required String path,
   required Uint8List bytes,
+  String? contentType,
 }) {
   return _tolerant(
     bytes.length,
-    () => client.storage.from(bucket).uploadBinary(path, bytes),
+    () => client.storage
+        .from(bucket)
+        .uploadBinary(
+          path,
+          bytes,
+          fileOptions: FileOptions(contentType: contentType),
+        ),
   );
 }
 
@@ -58,9 +65,16 @@ Future<void> uploadTolerantFile(
   required String bucket,
   required String path,
   required File file,
+  String? contentType,
 }) async {
   final bytes = await file.readAsBytes();
-  await uploadTolerant(client, bucket: bucket, path: path, bytes: bytes);
+  await uploadTolerant(
+    client,
+    bucket: bucket,
+    path: path,
+    bytes: bytes,
+    contentType: contentType,
+  );
 }
 
 /// [bytes] is the payload size, which is what the deadline is derived from —

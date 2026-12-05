@@ -47,8 +47,13 @@
 	<true/>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Amicus needs access to your photos so you can attach one to a post or set it as your profile picture.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Amicus uses the camera to scan connection QR codes.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Record voice messages in direct chats.</string>
 	<key>UIBackgroundModes</key>
 	<array>
+		<string>audio</string>
 		<string>remote-notification</string>
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>

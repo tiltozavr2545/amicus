@@ -122,6 +122,76 @@ class AppLocalizationsRu extends AppLocalizations {
   String get inviteSectionTitle => 'Пригласить';
 
   @override
+  String get qrConnectionsTooltip => 'Знакомство по QR-коду';
+
+  @override
+  String get qrShowTitle => 'Показать QR-код';
+
+  @override
+  String get qrScanTitle => 'Сканировать QR-код';
+
+  @override
+  String get qrShowInstructions =>
+      'Попросите собеседника отсканировать этот код в Amicus, чтобы добавиться в знакомые.';
+
+  @override
+  String get qrScanInstructions =>
+      'Наведите камеру на QR-код собеседника в Amicus, чтобы добавиться в знакомые.';
+
+  @override
+  String get qrValidityMessage =>
+      'Код действует до 5 минут. Его можно использовать один раз.';
+
+  @override
+  String get qrConnectionAddedMessage =>
+      'Новый знакомый появился в вашем списке.';
+
+  @override
+  String get qrExpiredMessage => 'Срок действия QR-кода истёк.';
+
+  @override
+  String get qrNewCodeButton => 'Получить новый QR-код';
+
+  @override
+  String get qrCreateError => 'Не удалось создать QR-код.';
+
+  @override
+  String get qrRedeemError =>
+      'Не удалось добавить знакомого. Проверьте интернет и попробуйте ещё раз.';
+
+  @override
+  String get qrInvalidError =>
+      'Отсканируйте QR-код из раздела «Знакомства» в Amicus.';
+
+  @override
+  String get qrUnavailableError =>
+      'Этот QR-код недоступен. Попробуйте отсканировать новый.';
+
+  @override
+  String get qrUsedError =>
+      'Этот QR-код уже использовали. Попросите показать новый.';
+
+  @override
+  String get qrOwnError => 'Это ваш QR-код. Отсканируйте код собеседника.';
+
+  @override
+  String get qrCameraPermissionError =>
+      'Разрешите Amicus доступ к камере в настройках устройства, чтобы сканировать QR-коды.';
+
+  @override
+  String get qrCameraUnavailableError =>
+      'Не удалось открыть камеру. Попробуйте ещё раз.';
+
+  @override
+  String get qrTryAgainButton => 'Попробовать ещё раз';
+
+  @override
+  String get qrScanAgainButton => 'Сканировать снова';
+
+  @override
+  String get qrDoneButton => 'Готово';
+
+  @override
   String get copyTooltip => 'Скопировать';
 
   @override
@@ -542,6 +612,73 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appearanceSectionTitle => 'Оформление';
 
   @override
+  String get accentColorLabel => 'Акцентный цвет';
+
+  @override
+  String get accentHexLabel => 'HEX-код цвета';
+
+  @override
+  String get accentVioletLabel => 'Фиолетовый';
+
+  @override
+  String get accentBlueLabel => 'Синий';
+
+  @override
+  String get accentTealLabel => 'Бирюзовый';
+
+  @override
+  String get accentAmberLabel => 'Янтарный';
+
+  @override
+  String get accentRoseLabel => 'Розовый';
+
+  @override
+  String get appearanceDefaultLabel => 'По умолчанию';
+
+  @override
+  String get feedWallpaperLabel => 'Обои ленты';
+
+  @override
+  String get chatWallpaperLabel => 'Обои чата';
+
+  @override
+  String get wallpaperPhotoLabel => 'Фото из галереи';
+
+  @override
+  String get wallpaperPersonalLabel => 'Только для меня';
+
+  @override
+  String get wallpaperForBothLabel => 'Для обоих участников';
+
+  @override
+  String get wallpaperForEveryoneLabel => 'Для всех участников';
+
+  @override
+  String get wallpaperPickLabel => 'Выбрать фото';
+
+  @override
+  String get wallpaperPickPersonalLabel => 'Выбрать фото только для себя';
+
+  @override
+  String get wallpaperPickForBothLabel => 'Выбрать фото для обоих';
+
+  @override
+  String get wallpaperPickForEveryoneLabel => 'Выбрать фото для всех';
+
+  @override
+  String get wallpaperResetLabel => 'Вернуть стандартные обои';
+
+  @override
+  String get wallpaperClearPersonalLabel => 'Убрать личные обои';
+
+  @override
+  String get wallpaperClearSharedLabel => 'Убрать общие обои';
+
+  @override
+  String get wallpaperSaveError =>
+      'Не удалось изменить обои. Попробуйте ещё раз.';
+
+  @override
   String get themeLabel => 'Тема';
 
   @override
@@ -799,6 +936,66 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sendMessageTooltip => 'Отправить';
+
+  @override
+  String get voiceMessageLabel => 'Голосовое сообщение';
+
+  @override
+  String get voiceRecord => 'Записать голосовое сообщение';
+
+  @override
+  String get voiceFinishRecording => 'Завершить запись';
+
+  @override
+  String get voiceCancelRecording => 'Отменить запись';
+
+  @override
+  String get voiceDeleteDraft => 'Удалить запись';
+
+  @override
+  String get voiceCaptionHint => 'Добавить подпись';
+
+  @override
+  String get voiceReplyDraft => 'Ответ на сообщение';
+
+  @override
+  String get voicePlay => 'Воспроизвести голосовое сообщение';
+
+  @override
+  String get voicePause => 'Приостановить голосовое сообщение';
+
+  @override
+  String get voicePlaybackSpeed => 'Скорость воспроизведения';
+
+  @override
+  String get voiceMicrophoneDenied =>
+      'Разрешите доступ к микрофону в настройках, чтобы записать голосовое сообщение.';
+
+  @override
+  String get voiceTooShort =>
+      'Запись слишком короткая. Попробуйте записать ещё раз.';
+
+  @override
+  String get voiceRecordError =>
+      'Не удалось записать голосовое сообщение. Попробуйте ещё раз.';
+
+  @override
+  String get voiceDraftError =>
+      'Не удалось сохранить черновик голосового на этом устройстве.';
+
+  @override
+  String get voicePlaybackError =>
+      'Не удалось воспроизвести голосовое сообщение. Попробуйте ещё раз.';
+
+  @override
+  String voiceTrimAt(String time) {
+    return 'Обрезать на $time';
+  }
+
+  @override
+  String voiceSeekPosition(String time) {
+    return 'Позиция воспроизведения $time';
+  }
 
   @override
   String get attachMediaTooltip => 'Прикрепить фото или видео';

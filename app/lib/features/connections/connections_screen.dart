@@ -15,6 +15,7 @@ import '../profile/profile_repository.dart';
 import '../settings/settings_button.dart';
 import 'blocked_users_screen.dart';
 import 'connection_duration.dart';
+import 'connection_qr_screen.dart';
 import 'connections_repository.dart';
 import 'friend_profile_screen.dart';
 import '../../shared/sized_memory_image.dart';
@@ -160,13 +161,6 @@ class _FriendListItem extends ConsumerWidget {
         ],
       ),
       trailing: PopupMenuButton<VoidCallback>(
-        color: Theme.of(context).colorScheme.surfaceContainerLowest,
-        surfaceTintColor: Colors.transparent,
-        elevation: 3,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-        ),
         icon: const Icon(Icons.more_horiz),
         tooltip: l10n.connectionActionsTooltip(friend.name),
         onSelected: (run) => run(),
@@ -253,6 +247,8 @@ class ConnectionsScreen extends ConsumerStatefulWidget {
   @override
   ConsumerState<ConnectionsScreen> createState() => _ConnectionsScreenState();
 }
+
+enum _ConnectionQrAction { show, scan }
 
 class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
   final _codeController = TextEditingController();
@@ -405,6 +401,27 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
     }
   }
 
+  void _scanQrCode() {
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(builder: (_) => const ScanConnectionQrScreen()),
+    );
+  }
+
+  Future<void> _showQrCode() async {
+    final container = refreshAfterAwait(context);
+    final userId = ref.read(currentUserIdProvider);
+    final confirmed = await Navigator.of(context, rootNavigator: true)
+        .push<bool>(
+          MaterialPageRoute(builder: (_) => const ShowConnectionQrScreen()),
+        );
+    if (confirmed != true && container.read(currentUserIdProvider) == userId) {
+      // The other phone may have finished while the last status poll was in flight.
+      container.invalidate(friendsProvider);
+      container.invalidate(connectionRequestsProvider);
+      container.read(feedRefreshTickProvider.notifier).bump();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final friendsAsync = ref.watch(friendsProvider);
@@ -415,6 +432,28 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
       appBar: AppBar(
         title: Text(l10n.connectionsTitle),
         actions: [
+          PopupMenuButton<_ConnectionQrAction>(
+            icon: const Icon(Icons.qr_code_2),
+            tooltip: l10n.qrConnectionsTooltip,
+            onSelected: (action) {
+              switch (action) {
+                case _ConnectionQrAction.show:
+                  _showQrCode();
+                case _ConnectionQrAction.scan:
+                  _scanQrCode();
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: _ConnectionQrAction.show,
+                child: Text(l10n.qrShowTitle),
+              ),
+              PopupMenuItem(
+                value: _ConnectionQrAction.scan,
+                child: Text(l10n.qrScanTitle),
+              ),
+            ],
+          ),
           IconButton(
             icon: const Icon(Icons.block),
             tooltip: l10n.blockedUsersTooltip,

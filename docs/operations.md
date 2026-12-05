@@ -107,8 +107,9 @@ truth is Play Console and Firebase, not git.
 
 ## Release
 
-The current candidate is **0.19.3+80** in `app/pubspec.yaml`. See
-[the changelog](../CHANGELOG.md#0193) for the mobile and local console changes.
+The current candidate is **0.20.0+82** in `app/pubspec.yaml`. See
+[the changelog](../CHANGELOG.md#0200) for the mobile and local console changes.
+The app deployment workflows do not apply database migrations.
 
 For Android, send `develop` to `main` through a pull request and merge after
 the checks pass. Synchronize `develop` from the merged `main` and push the
@@ -144,6 +145,14 @@ uploaded profile photo the avatar. The existing RPC signature supports
 installed clients. An authenticated gallery probe reproduced the original
 behavior, verified the dry run, and confirmed the change after commit.
 
+Production also recorded `20261123000000` on 2026-11-23. It adds
+caller-scoped group-room retry tokens, atomic content moderation with its
+notification, and server-side news engagement counts.
+
+On 2026-12-02, production recorded `20261202000000` for one-time connection QR
+codes. Authenticated checks confirmed issuing and redeeming codes, expiration,
+block handling, and ordinary invitations after the migration was applied.
+
 Deploy the updated `send-push` separately to activate retries in production.
 The migration preserves the previous sender's claim RPC during the rollout.
 The new sender records accepted and expired registrations on partial
@@ -158,6 +167,56 @@ Use [Broadcasts and News in the local console](../console/README.md#using-the-co
 for update notices and feed announcements. Before sending an update notice,
 wait for the audience estimate for the selected build and check that the build
 is available in the intended channel. The SQL examples below are a fallback.
+
+### Google Play store listing
+
+Open **Grow users → Store presence → Main store listing** in Play Console
+and select the English listing. Paste the following fields.
+
+**App name**
+
+```text
+Amicus
+```
+
+**Short description**
+
+```text
+A private feed and chats for the people you actually know
+```
+
+**Full description**
+
+```text
+Amicus is a private social feed for the people you know. Share a photo from your weekend, catch up with friends, or make plans in a private chat.
+
+Connect in person by showing or scanning a one-time QR code. You can also exchange an invite code or send a connection request to someone in a room you share.
+
+• Share posts with up to 20 photos or videos. Choose whether all your Connections or only your favorites can see a post.
+• Catch up in a chronological feed, react to posts and join threaded conversations in the comments.
+• Start a private chat or group room, share photos and videos, and reply to specific messages.
+• Create a profile with a photo gallery and save unfinished posts as drafts.
+• Mark favorites, mute or block people, and choose which notifications you receive.
+
+Available in English and Russian, with light and dark themes.
+```
+
+Under **Graphics**, upload these assets.
+
+| Play Console field | File | Dimensions |
+| --- | --- | --- |
+| App icon | [Amicus-Play-icon.png](google-play/Amicus-Play-icon.png) | 512 × 512 |
+| Feature graphic | [Amicus-Feature-Graphic.png](google-play/Amicus-Feature-Graphic.png) | 1024 × 500 |
+| Phone screenshots | [01–05 in order](google-play/phone-screenshots/) | 1080 × 1920 each |
+
+The screenshots show the 0.20.0 interface with fictional accounts and posts.
+The QR shown in the screenshots is sample data. The lake photograph and
+portraits were generated for the screenshots.
+
+Save the listing, then open **Publishing overview → Send for review**. If
+**Managed publishing** is enabled, select **Publish changes** after approval.
+[Google Play asset requirements](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en)
+and [publication steps](https://support.google.com/googleplay/android-developer/answer/9859654?hl=en).
 
 ### GitHub APK and iOS channels
 
@@ -232,6 +291,44 @@ everything before it lives in the tags `pre-baseline-migrations` (numbers up to
 `20261010100000`). The baseline describes the final state of the schema and is
 **not applied** to the live project — it's already applied there line by line;
 its job is to bring up an equivalent schema on a clean database.
+
+### Direct-chat voice messages
+
+Migration `20261204000000_add_direct_voice_messages.sql` was applied to
+production Supabase on 2026-12-04 and recorded in
+`supabase_migrations.schema_migrations`. The rollback rehearsal confirmed
+that ordinary messages still work, direct chats accept voice, and group
+chats reject both voice uploads and voice messages. It also checked that
+the sender and recipient can read the published audio, other users cannot,
+and hiding or deleting a message blocks new reads under the storage policy.
+After applying the migration, the voice column, room RPC, private bucket
+and policy were verified on the live schema.
+
+Users need a client build that supports voice messages. A local fixture chat
+on a physical Android device covered recording, trim export, draft recovery,
+speed selection, autoplay and lock-screen controls. The iOS device check is
+pending.
+
+### Shared room wallpapers
+
+Migration `20261204100000_add_room_wallpapers.sql` was applied to production
+Supabase on 2026-12-04 and recorded in `supabase_migrations.schema_migrations`.
+Rollback checks before and after deployment covered permissions for direct
+participants, group owners, ordinary group members, and outsiders. They also
+verified replacement, reset, and the orphan cleanup rule. Shared wallpapers
+require a client build that includes the room wallpaper settings.
+
+### Chat moderation and QR request reconciliation
+
+Migrations `20261205000000` and `20261205010000` were applied to production
+Supabase on 2026-12-05 and recorded in `supabase_migrations.schema_migrations`.
+Rollback checks before and after deployment covered pending requests after QR
+redemption, moderation retries, and access to the refresh signal for room
+members and outsiders. The deployment also reconciled older requests left
+pending by QR redemption.
+
+The client uses the room-scoped Realtime signal to refresh an open chat.
+Realtime delivery on physical devices remains to be verified.
 
 ### Migration squash
 

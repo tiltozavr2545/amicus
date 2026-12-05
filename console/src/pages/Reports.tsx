@@ -95,6 +95,18 @@ function MediaStrip({ media }: { media: ReportMedia[] }) {
             </div>
           );
         }
+        if (m.kind === 'audio') {
+          return (
+            // biome-ignore lint/a11y/useMediaCaption: Report evidence has no transcript.
+            <audio
+              key={m.path}
+              controls
+              preload="none"
+              src={src}
+              aria-label="Голосовое сообщение"
+            />
+          );
+        }
         return (
           <a
             key={m.path}

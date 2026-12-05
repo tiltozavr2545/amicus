@@ -83,6 +83,15 @@ a {
   margin: 2px 8px 35px;
 }
 
+.brand-icon {
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 10px;
+  background:
+    url("../../app/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@2x.png")
+    center / cover;
+}
+
 .brand-mark {
   position: relative;
   flex: 0 0 40px;
@@ -155,9 +164,13 @@ a {
   background: #e4c0fb;
 }
 
-.local-status {
+.sidebar-footer {
   margin-top: auto;
-  padding: 22px 8px 0;
+  padding-top: 22px;
+}
+
+.local-status {
+  padding: 0 8px;
   color: #d5c4de;
   font-size: 12px;
 }
@@ -267,6 +280,28 @@ button:disabled,
 .file-input:disabled + .upload-button {
   opacity: 0.56;
   cursor: default;
+}
+
+.console-exit {
+  margin-top: 12px;
+}
+
+.console-exit button {
+  width: 100%;
+  color: #f9f1fc;
+  background: transparent;
+  border-color: #725982;
+}
+
+.console-exit button:hover:not(:disabled) {
+  background: #432e51;
+  border-color: #a68bb4;
+}
+
+.console-exit p {
+  margin: 8px 0 0;
+  color: #ffd5df;
+  font-size: 12px;
 }
 
 input[type="search"],
@@ -934,6 +969,14 @@ button.danger:hover:not(:disabled) {
 
   .local-status {
     display: none;
+  }
+
+  .sidebar-footer {
+    padding-top: 0;
+  }
+
+  .console-exit button {
+    width: auto;
   }
 
   .content {

@@ -99,6 +99,12 @@ snapshot leaves the name visible without badges.
 Pulling down in Connections reloads both the relationship list and incoming
 requests, including when the list is empty.
 
+The Connections toolbar opens QR display and scanning above the shell.
+The display polls the status of the visible code while the app is in the
+foreground. The scanner opens the camera only on its scan view, accepts
+Amicus QR payloads and submits one redemption at a time. Both paths refresh
+Connections and the feed after success. The server owns expiry and redemption.
+
 Both the own-profile tab and Connection routes use `ProfilePage` for the
 app bar, avatar and gallery viewer, identity layout and author-scoped posts.
 The owner supplies the photo menu and the name and Settings actions. A
@@ -120,6 +126,19 @@ System default / Light / Dark theme, and floating/classic navigation. The theme
 selector lives only in Settings, preserves previous light/dark preferences and
 can restore following device brightness. Its six-change system-account shortcut
 is retained.
+
+Appearance also offers an accent palette and custom hex colors. The saved
+color supplies theme accents for both light and dark mode. Menus, dialogs,
+and the top corners of modal sheets share the same 24 dp radius.
+
+The feed wallpaper is set in Appearance. A room's details offer a personal
+wallpaper and, for room members with editing rights, a shared wallpaper.
+Personal backgrounds stay in application support storage on this device,
+scoped by account and room. They take precedence over the shared wallpaper.
+Setting a shared wallpaper also clears the editor's personal override.
+Wallpaper photos come from the gallery and are resized and re-encoded as
+still PNGs before saving. The background layer keeps the app's text and
+cards readable regardless of the photo.
 
 Startup supplies saved presentation preferences before the first frame.
 Writes serialize per preference and failed changes return to the last
@@ -155,9 +174,12 @@ is debounced for 250 ms, with an immediate flush on leaving the screen or
 backgrounding the app. Attachment changes are saved immediately. Images and
 videos are copied out of picker temporary storage; order, audience, media tokens
 and the submission idempotency token are restored with the text. A successful
-publication clears the draft; failed publication retains it. Editing a published
-post does not replace the new-post draft. Account deletion removes that account's
-draft; sign-out retains it for the same account, with separate storage for others.
+publication clears the draft if its editor still owns it. Reopening the composer
+claims the draft before restoring it, so completion of an earlier publication
+cannot remove files the reopened editor still uses. Failed publication retains
+the draft. Editing a published post keeps the new-post draft separate. Account
+deletion removes that account's draft. Sign-out retains it for the same
+account, with separate storage for others.
 
 The storage implementation is `lib/features/feed/post_draft_store.dart`. Writes
 are serialized; media are staged before metadata is replaced. Removing an
@@ -315,6 +337,26 @@ A draft gets a `client_token` on its first send. A retry reuses it as long as
 the text, reply and attachments still match. The composer accepts confirmation
 from either the insert response or a saved row with that token and author.
 This handles a successful insert whose HTTP response is lost.
+
+## Voice messages in direct chats
+
+The microphone records mono AAC on Android and iOS. The device stops recording
+after five minutes and keeps the original file, selected range, optional
+caption and pending send token in an account- and room-scoped local draft.
+Reopening the chat restores the draft after an app restart. The preview
+plays the selected range. Sending exports that range before uploading the
+audio and inserting the message. A confirmed send clears the matching draft.
+
+The sent-message player loads subsequent voice messages in chronological order
+from the currently loaded history. The compact bubble places the play button,
+seekable waveform and current speed in one row. Tap the speed value before or
+during playback to choose 0.5×, 1×, 1.5× or 2×. The selection applies to the
+rest of the queue.
+
+Android's media playback service and iOS background audio keep the queue
+playing while the screen is locked. The media session shows a generic
+voice-message title. Leaving the chat stops playback, and draft preview
+stays out of the media session.
 
 ## Signed URLs outlive the widget
 

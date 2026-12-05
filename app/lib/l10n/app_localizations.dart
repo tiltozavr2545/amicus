@@ -308,6 +308,126 @@ abstract class AppLocalizations {
   /// **'Invite'**
   String get inviteSectionTitle;
 
+  /// No description provided for @qrConnectionsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect by QR code'**
+  String get qrConnectionsTooltip;
+
+  /// No description provided for @qrShowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show QR code'**
+  String get qrShowTitle;
+
+  /// No description provided for @qrScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get qrScanTitle;
+
+  /// No description provided for @qrShowInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the other person to scan this code in Amicus to connect with you.'**
+  String get qrShowInstructions;
+
+  /// No description provided for @qrScanInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Point your camera at the other person’s Amicus QR code to connect.'**
+  String get qrScanInstructions;
+
+  /// No description provided for @qrValidityMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid for up to 5 minutes. The code can be used once.'**
+  String get qrValidityMessage;
+
+  /// No description provided for @qrConnectionAddedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new connection is in your Connections list.'**
+  String get qrConnectionAddedMessage;
+
+  /// No description provided for @qrExpiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This QR code has expired.'**
+  String get qrExpiredMessage;
+
+  /// No description provided for @qrNewCodeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a new QR code'**
+  String get qrNewCodeButton;
+
+  /// No description provided for @qrCreateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create a QR code.'**
+  String get qrCreateError;
+
+  /// No description provided for @qrRedeemError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect. Check your internet connection and try again.'**
+  String get qrRedeemError;
+
+  /// No description provided for @qrInvalidError.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the QR code shown under Connections in Amicus.'**
+  String get qrInvalidError;
+
+  /// No description provided for @qrUnavailableError.
+  ///
+  /// In en, this message translates to:
+  /// **'This QR code is unavailable. Try scanning a new code.'**
+  String get qrUnavailableError;
+
+  /// No description provided for @qrUsedError.
+  ///
+  /// In en, this message translates to:
+  /// **'This QR code has already been used. Ask for a new code.'**
+  String get qrUsedError;
+
+  /// No description provided for @qrOwnError.
+  ///
+  /// In en, this message translates to:
+  /// **'That’s your QR code. Scan the other person’s code to connect.'**
+  String get qrOwnError;
+
+  /// No description provided for @qrCameraPermissionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Amicus to use the camera in your device settings to scan a QR code.'**
+  String get qrCameraPermissionError;
+
+  /// No description provided for @qrCameraUnavailableError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the camera. Try again.'**
+  String get qrCameraUnavailableError;
+
+  /// No description provided for @qrTryAgainButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get qrTryAgainButton;
+
+  /// No description provided for @qrScanAgainButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get qrScanAgainButton;
+
+  /// No description provided for @qrDoneButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get qrDoneButton;
+
   /// No description provided for @copyTooltip.
   ///
   /// In en, this message translates to:
@@ -986,6 +1106,138 @@ abstract class AppLocalizations {
   /// **'Appearance'**
   String get appearanceSectionTitle;
 
+  /// No description provided for @accentColorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent color'**
+  String get accentColorLabel;
+
+  /// No description provided for @accentHexLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'HEX color'**
+  String get accentHexLabel;
+
+  /// No description provided for @accentVioletLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Violet'**
+  String get accentVioletLabel;
+
+  /// No description provided for @accentBlueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get accentBlueLabel;
+
+  /// No description provided for @accentTealLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get accentTealLabel;
+
+  /// No description provided for @accentAmberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get accentAmberLabel;
+
+  /// No description provided for @accentRoseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose'**
+  String get accentRoseLabel;
+
+  /// No description provided for @appearanceDefaultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get appearanceDefaultLabel;
+
+  /// No description provided for @feedWallpaperLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed wallpaper'**
+  String get feedWallpaperLabel;
+
+  /// No description provided for @chatWallpaperLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat wallpaper'**
+  String get chatWallpaperLabel;
+
+  /// No description provided for @wallpaperPhotoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo from gallery'**
+  String get wallpaperPhotoLabel;
+
+  /// No description provided for @wallpaperPersonalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for me'**
+  String get wallpaperPersonalLabel;
+
+  /// No description provided for @wallpaperForBothLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'For both participants'**
+  String get wallpaperForBothLabel;
+
+  /// No description provided for @wallpaperForEveryoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'For everyone in the room'**
+  String get wallpaperForEveryoneLabel;
+
+  /// No description provided for @wallpaperPickLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo'**
+  String get wallpaperPickLabel;
+
+  /// No description provided for @wallpaperPickPersonalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo for myself'**
+  String get wallpaperPickPersonalLabel;
+
+  /// No description provided for @wallpaperPickForBothLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo for both'**
+  String get wallpaperPickForBothLabel;
+
+  /// No description provided for @wallpaperPickForEveryoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo for everyone'**
+  String get wallpaperPickForEveryoneLabel;
+
+  /// No description provided for @wallpaperResetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore default wallpaper'**
+  String get wallpaperResetLabel;
+
+  /// No description provided for @wallpaperClearPersonalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove personal wallpaper'**
+  String get wallpaperClearPersonalLabel;
+
+  /// No description provided for @wallpaperClearSharedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove shared wallpaper'**
+  String get wallpaperClearSharedLabel;
+
+  /// No description provided for @wallpaperSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t change the wallpaper. Try again.'**
+  String get wallpaperSaveError;
+
   /// No description provided for @themeLabel.
   ///
   /// In en, this message translates to:
@@ -1423,6 +1675,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send'**
   String get sendMessageTooltip;
+
+  /// No description provided for @voiceMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice message'**
+  String get voiceMessageLabel;
+
+  /// No description provided for @voiceRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record voice message'**
+  String get voiceRecord;
+
+  /// No description provided for @voiceFinishRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish recording'**
+  String get voiceFinishRecording;
+
+  /// No description provided for @voiceCancelRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel recording'**
+  String get voiceCancelRecording;
+
+  /// No description provided for @voiceDeleteDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete recording'**
+  String get voiceDeleteDraft;
+
+  /// No description provided for @voiceCaptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a caption'**
+  String get voiceCaptionHint;
+
+  /// No description provided for @voiceReplyDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Replying to a message'**
+  String get voiceReplyDraft;
+
+  /// No description provided for @voicePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play voice message'**
+  String get voicePlay;
+
+  /// No description provided for @voicePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause voice message'**
+  String get voicePause;
+
+  /// No description provided for @voicePlaybackSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback speed'**
+  String get voicePlaybackSpeed;
+
+  /// No description provided for @voiceMicrophoneDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone access in Settings to record a voice message.'**
+  String get voiceMicrophoneDenied;
+
+  /// No description provided for @voiceTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording is too short. Try recording again.'**
+  String get voiceTooShort;
+
+  /// No description provided for @voiceRecordError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t record a voice message. Try again.'**
+  String get voiceRecordError;
+
+  /// No description provided for @voiceDraftError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the voice draft on this device.'**
+  String get voiceDraftError;
+
+  /// No description provided for @voicePlaybackError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t play the voice message. Try again.'**
+  String get voicePlaybackError;
+
+  /// No description provided for @voiceTrimAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim at {time}'**
+  String voiceTrimAt(String time);
+
+  /// No description provided for @voiceSeekPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback position {time}'**
+  String voiceSeekPosition(String time);
 
   /// No description provided for @attachMediaTooltip.
   ///

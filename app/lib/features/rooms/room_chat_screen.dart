@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +9,10 @@ import 'package:flutter/services.dart'
     show Clipboard, ClipboardData, TextInputFormatter;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:native_audio_trimmer/native_audio_trimmer.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:record/record.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
 
@@ -26,7 +32,14 @@ import '../moderation/report_repository.dart';
 import '../moderation/report_sheet.dart';
 import 'room_avatar.dart';
 import 'room_details_screen.dart';
+import 'room_wallpaper.dart';
 import 'rooms_repository.dart';
+import 'voice_draft_store.dart';
+import 'voice_message.dart';
+import 'voice_playback.dart';
+import 'voice_widgets.dart';
+
+part 'room_chat_voice.dart';
 
 /// How long after the last keystroke this viewer stops being "typing".
 ///
@@ -76,9 +89,11 @@ String _replyPreviewSnippet(
   required bool isDeleted,
   required String text,
   required bool hasMedia,
+  bool hasVoice = false,
 }) {
   if (isDeleted) return l10n.deletedMessageLabel;
   if (text.isNotEmpty) return text;
+  if (hasVoice) return l10n.voiceMessageLabel;
   return hasMedia ? l10n.mediaMessagePreview : '';
 }
 
@@ -103,6 +118,31 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
   final _scrollController = ScrollController(keepScrollOffset: false);
   final _messageKeys = <String, GlobalKey>{};
   final _textController = TextEditingController();
+  VoiceDraftStore? _voiceStore;
+  String? _voiceUser;
+  VoiceDraft? _voiceDraft;
+  VoicePlayback? _voicePlayback;
+  AudioPlayer? _voicePreview;
+  (String, Duration, Duration)? _voicePreviewSelection;
+  AudioRecorder? _voiceRecorder;
+  StreamSubscription<Amplitude>? _voiceAmplitude;
+  final _voicePeaks = <int>[];
+  Stopwatch? _recordingClock;
+  final _voiceElapsed = ValueNotifier(Duration.zero);
+  String? _recordingToken;
+  Timer? _voiceTick;
+  Timer? _voiceLimit;
+  bool _voiceBusy = false;
+  bool _voiceRestoring = false;
+
+  void _changeVoice(VoidCallback change) => setState(change);
+
+  VoicePlayback get _roomVoicePlayback {
+    final playback =
+        _voicePlayback ?? ref.read<VoicePlayback>(voicePlaybackProvider);
+    _voicePlayback = playback;
+    return playback;
+  }
 
   /// Newest first. The scroll origin stays on the first loaded message until
   /// a quote jump needs to address a message that has not been laid out.
@@ -249,6 +289,7 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
   void initState() {
     super.initState();
     _container = refreshAfterAwait(context);
+    unawaited(_restoreVoiceDraft());
     WidgetsBinding.instance.addObserver(this);
     _loadMore();
     _subscribe();
@@ -270,6 +311,11 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
     final visible = TickerMode.of(context);
     if (_routeVisible == visible) return;
     _routeVisible = visible;
+    if (!visible) {
+      unawaited(_voicePlayback?.stopFor(this));
+      unawaited(_voicePreview?.pause());
+      if (_recordingClock != null) unawaited(_finishVoiceCapture());
+    }
     _updatePresenceActivity();
     if (_chatVisible) _markRead();
   }
@@ -294,6 +340,8 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
     }
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
+      unawaited(_voicePreview?.pause());
+      if (_recordingClock != null) unawaited(_finishVoiceCapture());
       setState(() {
         _present = const {};
         _typing = const {};
@@ -313,6 +361,16 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _voiceLimit?.cancel();
+    _voiceTick?.cancel();
+    _voiceElapsed.dispose();
+    unawaited(_voiceAmplitude?.cancel());
+    unawaited(_voicePlayback?.stopFor(this));
+    unawaited(_voicePreview?.dispose());
+    if (!_voiceBusy && _recordingClock != null) {
+      unawaited(_voiceRecorder?.cancel());
+    }
+    unawaited(_voiceRecorder?.dispose());
     // Unsubscribing is not optional: the channel outlives this State
     // otherwise, and its callbacks would call setState on a dead widget.
     _unsubscribe?.call();
@@ -382,6 +440,15 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
         _scrollAnchorAlignment = 0;
       }
     });
+    final playback = _voicePlayback;
+    if (playback != null && playback.ownsPlayback(this)) {
+      unawaited(
+        playback.removeUnavailable(this, {
+          for (final message in _messages)
+            if (message.voice != null) message.id,
+        }),
+      );
+    }
   }
 
   void _insertMessage(RoomMessage message) {
@@ -477,6 +544,7 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
   void _onDraftChanged(String text) {
     // Selection and composing-range changes do not change the send payload.
     _pendingSendToken = null;
+    _saveVoiceEdits();
     _typingTimer?.cancel();
     final typing =
         _chatVisible && _editTarget == null && text.trim().isNotEmpty;
@@ -890,6 +958,12 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
   }
 
   Future<void> _pickAttachments() async {
+    if (_voiceDraft != null ||
+        _recordingClock != null ||
+        _voiceBusy ||
+        _editTarget?.voice != null) {
+      return;
+    }
     if (_isPicking || _isSending) return;
     final l10n = AppLocalizations.of(context)!;
     final remaining = _maxAttachments - _attachments.length - _editKept.length;
@@ -936,8 +1010,13 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
   Future<void> _send() async {
     final l10n = AppLocalizations.of(context)!;
     final text = _textController.text.trim();
+    final draft = _voiceDraft;
     // A photo with no caption is a message; an empty everything is not.
-    if ((text.isEmpty && _attachments.isEmpty) || _isSending || _isPicking) {
+    if ((text.isEmpty && _attachments.isEmpty && draft == null) ||
+        _isSending ||
+        _isPicking ||
+        _voiceBusy ||
+        _recordingClock != null) {
       return;
     }
 
@@ -948,18 +1027,25 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
     _stopTyping();
     final clientToken = _pendingSendToken ??= const Uuid().v4();
     final confirmation = _sendConfirmation = Completer<RoomMessage>();
-    final replyToId = _replyTarget?.id;
+    final replyToId = _replyTarget?.id ?? draft?.replyToId;
     try {
-      final request = ref
-          .read(roomsRepositoryProvider)
-          .sendMessage(
-            roomId: widget.roomId,
-            authorId: ref.read(currentUserIdProvider)!,
-            text: text,
-            clientToken: clientToken,
-            media: List.of(_attachments),
-            replyToId: replyToId,
-          );
+      final request = draft != null
+          ? _sendVoiceDraft(
+              draft: draft,
+              text: text,
+              clientToken: clientToken,
+              replyToId: replyToId,
+            )
+          : ref
+                .read(roomsRepositoryProvider)
+                .sendMessage(
+                  roomId: widget.roomId,
+                  authorId: ref.read(currentUserIdProvider)!,
+                  text: text,
+                  clientToken: clientToken,
+                  media: List.of(_attachments),
+                  replyToId: replyToId,
+                );
       final message = await Future.any([request, confirmation.future]);
       if (!mounted) return;
       _finishSend(message);
@@ -996,9 +1082,23 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
   }
 
   void _finishSend(RoomMessage message) {
+    final draft = _voiceDraft;
+    final sentToken = message.clientToken ?? _pendingSendToken;
+    if (draft != null && sentToken != null) {
+      unawaited(
+        _clearSentVoiceDraft(
+          _voiceStore!,
+          _voiceUser!,
+          widget.roomId,
+          draft,
+          sentToken,
+        ),
+      );
+    }
     _textController.clear();
     _updateMessages(() {
       _pendingSendToken = null;
+      _voiceDraft = null;
       _attachments.clear();
       _replyTarget = null;
       _errorMessage = null;
@@ -1068,7 +1168,13 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
   /// field, its attachments in the strip. Whatever draft was there is set
   /// aside and comes back when the edit ends, saved or not.
   void _startEdit(RoomMessage message) {
-    if (_isSending || _isPicking) return;
+    if (_isSending ||
+        _isPicking ||
+        _voiceBusy ||
+        _voiceDraft != null ||
+        _recordingClock != null) {
+      return;
+    }
     _stopTyping();
     final stash =
         _stashedDraft ??
@@ -1118,7 +1224,12 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
     if (target == null || _isSending || _isPicking) return;
     final l10n = AppLocalizations.of(context)!;
     final text = _textController.text.trim();
-    if (text.isEmpty && _editKept.isEmpty && _attachments.isEmpty) return;
+    if (text.isEmpty &&
+        _editKept.isEmpty &&
+        _attachments.isEmpty &&
+        target.voice == null) {
+      return;
+    }
 
     final unchanged =
         text == target.text &&
@@ -1183,6 +1294,7 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
       _replyTarget = message;
       _pendingSendToken = null;
     });
+    _saveVoiceEdits();
   }
 
   void _cancelReply() {
@@ -1190,6 +1302,7 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
       _replyTarget = null;
       _pendingSendToken = null;
     });
+    _saveVoiceEdits(cancelReply: true);
   }
 
   /// What a reply's quote should show for the message it answers, or null
@@ -1216,6 +1329,7 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
         id: candidate.id,
         text: candidate.text,
         hasMedia: candidate.media.isNotEmpty,
+        hasVoice: candidate.voice != null,
         authorName:
             room?.memberById(candidate.authorId)?.name ?? candidate.authorName,
         isDeleted: candidate.isDeleted,
@@ -1499,106 +1613,127 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
       body: Column(
         children: [
           Expanded(
-            child: _messages.isEmpty && !_isLoading
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Text(
-                        error ?? l10n.noMessagesYetMessage,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  )
-                // One `SelectionArea` over the whole list rather than one
-                // `SelectableText` per bubble: it's what gives "tap another
-                // bubble, or empty space between them, and the previous
-                // selection clears" for free — a lone `SelectableText` has
-                // no idea a tap ever happened outside its own render box, so
-                // a selection made in it would otherwise outlive the tap
-                // that was supposed to end it. It also leaves ordinary taps
-                // on descendants (a bubble's own `GestureDetector`, below)
-                // alone — `SelectionArea` only steps in for long-press/drag
-                // text selection, never for a plain tap a widget under it
-                // already claims.
-                : SelectionArea(
-                    contextMenuBuilder: _chatSelectionToolbarBuilder,
-                    child: _buildHistory((context, index) {
-                      if (index >= chatItems.length) {
-                        return const Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Center(child: CircularProgressIndicator()),
-                        );
-                      }
-                      final item = chatItems[index];
-                      if (item.day case final day?) {
-                        // "Today"/a date, not a message — nothing here
-                        // belongs in a copied selection. `disabled` alone
-                        // stops it from being selected, but the list's
-                        // `SelectionArea` still owns long presses across
-                        // its whole area regardless of what ends up
-                        // selectable under the finger, so a long press
-                        // here started a (fruitless) selection attempt —
-                        // no menu, but still the haptic buzz that opening
-                        // one gives. A no-op `onLongPress`, being the
-                        // deeper recognizer, wins that gesture first and
-                        // leaves `SelectionArea` nothing to attempt.
-                        return GestureDetector(
-                          onLongPress: () {},
-                          child: SelectionContainer.disabled(
-                            child: _DateSeparator(day: day),
-                          ),
-                        );
-                      }
-                      final message = item.message!;
-                      return _MessageBubble(
-                        key: _messageKeys.putIfAbsent(
-                          message.id,
-                          GlobalKey.new,
+            child: RoomWallpaperBackground(
+              roomId: widget.roomId,
+              child: _messages.isEmpty && !_isLoading
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Text(
+                          error ?? l10n.noMessagesYetMessage,
+                          textAlign: TextAlign.center,
                         ),
-                        message: message,
-                        isMine: message.authorId == viewerId,
-                        authorName:
-                            room?.memberById(message.authorId)?.name ??
-                            message.authorName ??
-                            l10n.formerMemberLabel,
-                        onOpenAuthor: switch (room?.memberById(
-                          message.authorId,
-                        )) {
-                          final member? when member.userId != viewerId =>
-                            () => _openMemberProfile(member),
-                          _ => null,
-                        },
-                        room: room,
-                        receipts: _receipts,
-                        replyPreview: _resolveReplyPreview(message, room),
-                        isHighlighted: message.id == _highlightedMessageId,
-                        onDelete:
-                            message.authorId == viewerId && !message.isDeleted
-                            ? () => _delete(message)
-                            : null,
-                        // Offered while the window is open; the server
-                        // checks it again and has the last word.
-                        onEdit:
-                            !_isSending &&
-                                !_isPicking &&
-                                message.canBeEditedBy(viewerId, DateTime.now())
-                            ? () => _startEdit(message)
-                            : null,
-                        // Not while editing: the reply would belong to the
-                        // draft set aside for the edit, not to the edit.
-                        onReply:
-                            message.isDeleted ||
-                                _editTarget != null ||
-                                _isSending ||
-                                _isPicking
-                            ? null
-                            : () => _startReply(message),
-                        onTapReply: message.replyToId == null
-                            ? null
-                            : () => _scrollToMessage(message.replyToId!),
-                      );
-                    }),
-                  ),
+                      ),
+                    )
+                  // One `SelectionArea` over the whole list rather than one
+                  // `SelectableText` per bubble: it's what gives "tap another
+                  // bubble, or empty space between them, and the previous
+                  // selection clears" for free — a lone `SelectableText` has
+                  // no idea a tap ever happened outside its own render box, so
+                  // a selection made in it would otherwise outlive the tap
+                  // that was supposed to end it. It also leaves ordinary taps
+                  // on descendants (a bubble's own `GestureDetector`, below)
+                  // alone — `SelectionArea` only steps in for long-press/drag
+                  // text selection, never for a plain tap a widget under it
+                  // already claims.
+                  : SelectionArea(
+                      contextMenuBuilder: _chatSelectionToolbarBuilder,
+                      child: _buildHistory((context, index) {
+                        if (index >= chatItems.length) {
+                          return const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Center(child: CircularProgressIndicator()),
+                          );
+                        }
+                        final item = chatItems[index];
+                        if (item.day case final day?) {
+                          // "Today"/a date, not a message — nothing here
+                          // belongs in a copied selection. `disabled` alone
+                          // stops it from being selected, but the list's
+                          // `SelectionArea` still owns long presses across
+                          // its whole area regardless of what ends up
+                          // selectable under the finger, so a long press
+                          // here started a (fruitless) selection attempt —
+                          // no menu, but still the haptic buzz that opening
+                          // one gives. A no-op `onLongPress`, being the
+                          // deeper recognizer, wins that gesture first and
+                          // leaves `SelectionArea` nothing to attempt.
+                          return GestureDetector(
+                            onLongPress: () {},
+                            child: SelectionContainer.disabled(
+                              child: _DateSeparator(day: day),
+                            ),
+                          );
+                        }
+                        final message = item.message!;
+                        return _MessageBubble(
+                          key: _messageKeys.putIfAbsent(
+                            message.id,
+                            GlobalKey.new,
+                          ),
+                          message: message,
+                          isMine: message.authorId == viewerId,
+                          authorName:
+                              room?.memberById(message.authorId)?.name ??
+                              message.authorName ??
+                              l10n.formerMemberLabel,
+                          onOpenAuthor: switch (room?.memberById(
+                            message.authorId,
+                          )) {
+                            final member? when member.userId != viewerId =>
+                              () => _openMemberProfile(member),
+                            _ => null,
+                          },
+                          room: room,
+                          receipts: _receipts,
+                          voicePlayer: switch (message.voice) {
+                            final voice? => VoiceMessagePlayer(
+                              messageId: message.id,
+                              voice: voice,
+                              owner: this,
+                              playback: _roomVoicePlayback,
+                              onToggle: () => _playVoice(message),
+                              onSeek: (position) =>
+                                  _playVoice(message, position: position),
+                            ),
+                            _ => null,
+                          },
+                          replyPreview: _resolveReplyPreview(message, room),
+                          isHighlighted: message.id == _highlightedMessageId,
+                          onDelete:
+                              message.authorId == viewerId && !message.isDeleted
+                              ? () => _delete(message)
+                              : null,
+                          // Offered while the window is open; the server
+                          // checks it again and has the last word.
+                          onEdit:
+                              !_isSending &&
+                                  !_isPicking &&
+                                  !_voiceBusy &&
+                                  _voiceDraft == null &&
+                                  _recordingClock == null &&
+                                  message.canBeEditedBy(
+                                    viewerId,
+                                    DateTime.now(),
+                                  )
+                              ? () => _startEdit(message)
+                              : null,
+                          // Not while editing: the reply would belong to the
+                          // draft set aside for the edit, not to the edit.
+                          onReply:
+                              message.isDeleted ||
+                                  _editTarget != null ||
+                                  _isSending ||
+                                  _isPicking
+                              ? null
+                              : () => _startReply(message),
+                          onTapReply: message.replyToId == null
+                              ? null
+                              : () => _scrollToMessage(message.replyToId!),
+                        );
+                      }),
+                    ),
+            ),
           ),
           if (error != null && _messages.isNotEmpty)
             Padding(
@@ -1630,6 +1765,7 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
                 isDeleted: false,
                 text: target.text,
                 hasMedia: target.media.isNotEmpty,
+                hasVoice: target.voice != null,
               ),
               cancelTooltip: l10n.cancelEditTooltip,
               onCancel: _isSending ? null : _endEdit,
@@ -1647,7 +1783,15 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
                 isDeleted: _replyTarget!.isDeleted,
                 text: _replyTarget!.text,
                 hasMedia: _replyTarget!.media.isNotEmpty,
+                hasVoice: _replyTarget!.voice != null,
               ),
+              onCancel: _isSending ? null : _cancelReply,
+            )
+          else if (_voiceDraft?.replyToId != null)
+            _ComposerBanner(
+              title: l10n.voiceReplyDraft,
+              cancelTooltip: l10n.cancelReplyTooltip,
+              snippet: '',
               onCancel: _isSending ? null : _cancelReply,
             ),
           SafeArea(
@@ -1662,75 +1806,156 @@ class _RoomChatScreenState extends ConsumerState<RoomChatScreen>
                 ),
               ),
               padding: const EdgeInsets.fromLTRB(8, 10, 8, 12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  IconButton(
-                    icon: const Icon(Icons.attach_file),
-                    tooltip: l10n.attachMediaTooltip,
-                    onPressed: _isPicking || _isSending
-                        ? null
-                        : _pickAttachments,
-                  ),
-                  Expanded(
-                    child: TextField(
-                      controller: _textController,
-                      onChanged: _onDraftChanged,
-                      inputFormatters: _isSending
-                          ? [TextInputFormatter.withFunction((old, _) => old)]
-                          : null,
-                      maxLines: 5,
-                      minLines: 1,
-                      maxLength: 5000,
-                      textInputAction: TextInputAction.newline,
-                      decoration: InputDecoration(
-                        hintText: l10n.messageHint,
-                        fillColor: Theme.of(
-                          context,
-                        ).colorScheme.surfaceContainerLow,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
-                          borderSide: BorderSide.none,
+                  if (_recordingClock != null)
+                    Row(
+                      children: [
+                        IconButton(
+                          tooltip: l10n.voiceCancelRecording,
+                          onPressed: _voiceBusy
+                              ? null
+                              : () => _finishVoiceCapture(discard: true),
+                          icon: const Icon(Icons.delete_outline),
                         ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
-                          borderSide: BorderSide.none,
+                        Icon(
+                          Icons.fiber_manual_record,
+                          size: 12,
+                          color: Theme.of(context).colorScheme.error,
                         ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.primary,
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: ValueListenableBuilder(
+                            valueListenable: _voiceElapsed,
+                            builder: (context, elapsed, _) => Text(
+                              '${voiceTime(elapsed)} / ${voiceTime(maxVoiceDuration)}',
+                            ),
                           ),
                         ),
-                        // The counter only matters as one approaches the
-                        // limit, and a chat field with a permanent "0/5000"
-                        // under it looks like a form.
-                        counterText: '',
-                      ),
+                        IconButton.filled(
+                          tooltip: l10n.voiceFinishRecording,
+                          onPressed: _voiceBusy ? null : _finishVoiceCapture,
+                          icon: const Icon(Icons.stop_rounded),
+                        ),
+                      ],
                     ),
-                  ),
-                  IconButton.filled(
-                    icon: _isSending
-                        ? const SizedBox(
-                            height: 24,
-                            width: 24,
-                            child: Center(
-                              child: SizedBox.square(
-                                dimension: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
+                  if (_voiceDraft case final draft?)
+                    VoiceDraftPanel(
+                      draft: draft,
+                      player:
+                          _voicePreviewSelection ==
+                              (draft.source.path, draft.start, draft.end)
+                          ? _voicePreview
+                          : null,
+                      onPlay: _toggleVoicePreview,
+                      onRemove: _discardVoiceDraft,
+                      onTrim: _trimVoice,
+                      onTrimEnd: _saveVoiceEdits,
+                      busy: _voiceBusy || _isSending,
+                    ),
+                  if (_recordingClock == null)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        if (_voiceDraft == null && _editTarget?.voice == null)
+                          IconButton(
+                            icon: const Icon(Icons.attach_file),
+                            tooltip: l10n.attachMediaTooltip,
+                            onPressed: _isPicking || _isSending || _voiceBusy
+                                ? null
+                                : _pickAttachments,
+                          ),
+                        Expanded(
+                          child: TextField(
+                            controller: _textController,
+                            onChanged: _onDraftChanged,
+                            readOnly: _voiceBusy,
+                            inputFormatters: _isSending
+                                ? [
+                                    TextInputFormatter.withFunction(
+                                      (old, _) => old,
+                                    ),
+                                  ]
+                                : null,
+                            maxLines: 5,
+                            minLines: 1,
+                            maxLength: 5000,
+                            textInputAction: TextInputAction.newline,
+                            decoration: InputDecoration(
+                              hintText:
+                                  _voiceDraft != null ||
+                                      _editTarget?.voice != null
+                                  ? l10n.voiceCaptionHint
+                                  : l10n.messageHint,
+                              fillColor: Theme.of(
+                                context,
+                              ).colorScheme.surfaceContainerLow,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(24),
+                                borderSide: BorderSide.none,
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(24),
+                                borderSide: BorderSide.none,
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(24),
+                                borderSide: BorderSide(
+                                  color: Theme.of(context).colorScheme.primary,
                                 ),
                               ),
+                              // The counter only matters as one approaches the
+                              // limit, and a chat field with a permanent "0/5000"
+                              // under it looks like a form.
+                              counterText: '',
                             ),
-                          )
-                        : Icon(_editTarget == null ? Icons.send : Icons.check),
-                    tooltip: _editTarget == null
-                        ? l10n.sendMessageTooltip
-                        : l10n.saveEditTooltip,
-                    onPressed: _isSending || _isPicking
-                        ? null
-                        : (_editTarget == null ? _send : _saveEdit),
-                  ),
+                          ),
+                        ),
+                        if (room?.isDirect == true &&
+                            room?.supportsVoiceMessages == true &&
+                            _voiceDraft == null &&
+                            _attachments.isEmpty &&
+                            _editTarget == null)
+                          IconButton(
+                            tooltip: l10n.voiceRecord,
+                            onPressed:
+                                _voiceBusy ||
+                                    _voiceRestoring ||
+                                    _isSending ||
+                                    _isPicking
+                                ? null
+                                : _startVoiceCapture,
+                            icon: const Icon(Icons.mic_none_rounded),
+                          ),
+                        IconButton.filled(
+                          icon: _isSending
+                              ? const SizedBox(
+                                  height: 24,
+                                  width: 24,
+                                  child: Center(
+                                    child: SizedBox.square(
+                                      dimension: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : Icon(
+                                  _editTarget == null
+                                      ? Icons.send
+                                      : Icons.check,
+                                ),
+                          tooltip: _editTarget == null
+                              ? l10n.sendMessageTooltip
+                              : l10n.saveEditTooltip,
+                          onPressed: _isSending || _isPicking || _voiceBusy
+                              ? null
+                              : (_editTarget == null ? _send : _saveEdit),
+                        ),
+                      ],
+                    ),
                 ],
               ),
             ),
@@ -1942,6 +2167,7 @@ class _ReplyQuote extends StatelessWidget {
             isDeleted: current.isDeleted,
             text: current.text,
             hasMedia: current.hasMedia,
+            hasVoice: current.hasVoice,
           );
 
     return GestureDetector(
@@ -2218,6 +2444,7 @@ class _MessageBubble extends StatelessWidget {
     required this.room,
     required this.receipts,
     required this.replyPreview,
+    this.voicePlayer,
     this.isHighlighted = false,
     this.onDelete,
     this.onEdit,
@@ -2244,6 +2471,7 @@ class _MessageBubble extends StatelessWidget {
   /// [RoomMessage.replyToId] is set; null here then means "unavailable", not
   /// "not a reply".
   final RoomMessageReplyPreview? replyPreview;
+  final Widget? voicePlayer;
 
   /// Briefly true right after [onTapReply] on some other bubble scrolls the
   /// list back to this one — see [_RoomChatScreenState._scrollToMessage].
@@ -2403,7 +2631,9 @@ class _MessageBubble extends StatelessWidget {
               ? Duration.zero
               : const Duration(milliseconds: 180),
           margin: const EdgeInsets.symmetric(vertical: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: voicePlayer == null
+              ? const EdgeInsets.symmetric(horizontal: 16, vertical: 12)
+              : const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           constraints: BoxConstraints(
             // `sizeOf`, not `of`: the latter is a dependency on the whole
             // `MediaQueryData`, so opening the keyboard — which only moves
@@ -2458,6 +2688,8 @@ class _MessageBubble extends StatelessWidget {
                   key: ValueKey('message-media-${message.id}'),
                   media: message.media,
                 ),
+              if (voicePlayer case final player?)
+                SelectionContainer.disabled(child: player),
               // A message can be attachments alone — an empty line under them
               // would only add height. A tombstone has nothing worth
               // selecting or linking, so it stays a plain, non-selectable

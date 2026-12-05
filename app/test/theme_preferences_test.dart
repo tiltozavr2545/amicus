@@ -1,11 +1,35 @@
 import 'package:amicus/theme/navigation_style_provider.dart';
 import 'package:amicus/theme/theme_mode_provider.dart';
+import 'package:amicus/theme/amicus_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  test('both color schemes use the same popup corner radius', () {
+    const accent = Color(0xFF26746A);
+    for (final base in [AmicusTheme.light, AmicusTheme.dark]) {
+      final theme = AmicusTheme.withAccent(base, accent);
+      final corners = [
+        (theme.popupMenuTheme.shape! as RoundedRectangleBorder).borderRadius,
+        (theme.dialogTheme.shape! as RoundedRectangleBorder).borderRadius,
+        (theme.bottomSheetTheme.shape! as RoundedRectangleBorder).borderRadius,
+      ];
+      expect(theme.colorScheme.primary, isNot(base.colorScheme.primary));
+      for (final radius in corners) {
+        expect(
+          radius.resolve(TextDirection.ltr).topLeft,
+          AmicusTheme.popupRadius,
+        );
+        expect(
+          radius.resolve(TextDirection.ltr).topRight,
+          AmicusTheme.popupRadius,
+        );
+      }
+    }
+  });
+
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
     test('Existing ${mode.name} preference survives the redesign', () async {
       SharedPreferences.setMockInitialValues({'theme_mode': mode.name});

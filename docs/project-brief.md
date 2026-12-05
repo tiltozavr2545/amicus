@@ -20,7 +20,7 @@ For a portfolio this is a good story: there's a clear idea, there's a non-trivia
 
 **Connection.** Two people become "connections" in one of these ways:
 - The inviter generates a one-time invite link and sends it by any means (Telegram, WhatsApp, etc.);
-- Scanning a QR code when meeting in person (a stronger guarantee that the meeting was real) — **not in the MVP, see future-development.md**.
+- Scanning a QR code when meeting in person (a stronger guarantee that the meeting was real) — post-MVP. See the [current implementation](data-model.md#connection-qr-codes).
 
 **Main feed.** Posts seen by everyone you have a Connection with. Each user has their own feed — it's the intersection of their own connections, not a shared public page. In the MVP this is the only feed — posts are published only here.
 

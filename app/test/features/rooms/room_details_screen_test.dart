@@ -9,6 +9,15 @@ import 'package:amicus/features/rooms/rooms_repository.dart';
 import 'package:amicus/l10n/app_localizations.dart';
 
 class _FakeRoomsRepository implements RoomsRepository {
+  @override
+  Future<String?> fetchWallpaperPath(String roomId) async => null;
+
+  @override
+  void Function() subscribeToWallpaper(
+    String roomId,
+    void Function() refresh,
+  ) => () {};
+
   /// What the mute switch asked for, in order — the switch is only
   /// meaningful if what it flips actually reaches the repository.
   final List<bool> mutedSent = [];
@@ -81,6 +90,32 @@ Widget _wrap(
 );
 
 void main() {
+  for (final (isDirect, owner, sharedLabel) in [
+    (true, 'anya', 'Choose photo for both'),
+    (false, 'me', 'Choose photo for everyone'),
+    (false, 'anya', null),
+  ]) {
+    testWidgets('wallpaper actions for direct=$isDirect and owner=$owner', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_wrap(_room(isDirect: isDirect, ownerId: owner)));
+      await tester.pumpAndSettle();
+      final tile = find.text('Chat wallpaper');
+      await tester.scrollUntilVisible(tile, 160);
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Choose photo for myself'), findsOneWidget);
+      if (sharedLabel != null) {
+        expect(find.text(sharedLabel), findsOneWidget);
+      } else {
+        expect(find.text('Choose photo for everyone'), findsNothing);
+      }
+    });
+  }
+
   testWidgets('a group room names its owner and offers the owner controls', (
     tester,
   ) async {

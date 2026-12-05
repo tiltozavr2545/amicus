@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 0.19.3+80
+version: 0.20.0+82
 
 environment:
   sdk: ^3.8.1
@@ -39,6 +39,9 @@ dependencies:
   flutter_riverpod: ^3.3.2
   cached_network_image: ^3.4.1
   image_picker: ^1.2.1
+  # 7.2+ uses an Android toolchain newer than this project supports.
+  mobile_scanner: 7.1.4
+  qr_flutter: ^4.1.0
   intl: ^0.20.2
   path_provider: ^2.1.5
   shared_preferences: ^2.3.3
@@ -51,6 +54,12 @@ dependencies:
   device_info_plus: ^12.4.0
   video_player: ^2.10.1
   video_thumbnail: ^0.5.6
+  # 0.18.19 switches its Android build to AGP 9.
+  audio_service: 0.18.18
+  audio_session: ^0.2.2
+  just_audio: 0.10.5
+  record: 6.1.2
+  native_audio_trimmer: ^1.0.0
   reorderables: ^0.6.0
   url_launcher: ^6.3.2
 

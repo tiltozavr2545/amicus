@@ -5,6 +5,7 @@ import 'l10n/app_localizations.dart';
 import 'l10n/locale_provider.dart';
 import 'router.dart';
 import 'shared/keyboard_restore.dart';
+import 'theme/accent_color_provider.dart';
 import 'theme/theme_mode_provider.dart';
 import 'theme/amicus_theme.dart';
 
@@ -15,11 +16,12 @@ class KrugApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     final themeMode = ref.watch(themeModeProvider);
+    final accent = ref.watch(accentColorProvider);
     final locale = ref.watch(localeProvider);
     return MaterialApp.router(
       title: 'Amicus',
-      theme: AmicusTheme.light,
-      darkTheme: AmicusTheme.dark,
+      theme: AmicusTheme.withAccent(AmicusTheme.light, accent),
+      darkTheme: AmicusTheme.withAccent(AmicusTheme.dark, accent),
       themeMode: themeMode,
       // null (the default, until Settings sets an explicit override) makes
       // Flutter pick the first supported locale that matches the device's

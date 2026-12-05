@@ -4,7 +4,7 @@ Amicus is a personal album and a conversation with people the reader knows.
 Photographs, names and messages carry the identity. Color marks an action or a
 state rather than covering the entire interface.
 
-This guide describes the 0.19.3 mobile interface.
+This guide describes the mobile interface in the current checkout.
 See [performance.md](performance.md) for resource and lifecycle behavior and
 the [console guide](../console/README.md#using-the-console) for the local admin interface.
 
@@ -16,14 +16,15 @@ the [console guide](../console/README.md#using-the-console) for the local admin 
 | Content surface | `#FFFFFF` | `#242429` |
 | Text, graphite | `#25252B` | `#EFEFF3` |
 | Supporting text | `#666670` | `#B9B8C2` |
-| Action, berry | `#6354A5` | `#C3B6F2` |
+| Primary action, default | `#6354A5` | `#C3B6F2` |
 | Favorite, amber | `#88651E` | `#D9BB79` |
 
-Backgrounds, avatars, navigation selection and chat bubbles use neutral grays.
-Berry is reserved for primary actions, active icons, links and focus. Amber
-identifies favorites; red identifies destructive actions and errors. A selected
-reaction uses its semantic color, while unselected reactions remain neutral.
-The dark theme uses graphite surfaces without a colored wash.
+The base backgrounds, avatars, navigation selection and chat bubbles use
+neutral grays. The primary accent marks actions, active icons, links and focus.
+Appearance offers preset accents and a custom hex color. The selected color
+generates accent roles for both light and dark mode. Amber identifies favorites.
+Red marks destructive actions and errors. Selected reactions use semantic
+colors. Unselected reactions remain neutral.
 
 Sofia Sans is bundled locally with its OFL license. Semibold headings and
 regular body text support both Russian and English. Body text has a 1.45 line
@@ -42,6 +43,9 @@ Settings. Rooms use two-line previews, dates and a stronger weight for unread
 conversations. Connections keep a compact invitation
 disclosure above the people list. It
 opens automatically for an empty list, and otherwise leaves room for people.
+The toolbar's QR menu offers **Show QR code** and **Scan QR code**. Each opens a
+separate screen with a centered code or camera preview. The displayed code
+uses a white background in both themes for optical contrast.
 Relationship actions live in one trailing overflow menu with explicit labels.
 Small, noninteractive marks beside the name identify favorite, muted and blocked
 states. Profile photo tools live in a bottom sheet opened by the camera control on the avatar;
@@ -73,6 +77,8 @@ Settings
     Navigation                    choice
     Language                      choice
     Theme                         choice
+    Accent color                  picker
+    Feed wallpaper                gallery
   Account
     Sign out
     Delete account
@@ -109,6 +115,8 @@ both profiles, galleries and gallery tools, Connections, blocked users, room
 lists, room creation/details, chat, settings, reports and confirmation sheets.
 Full-screen media keeps its black viewing surface. Forms, dialogs and buttons
 share consistent controls, with visible focus and accessible tap targets.
+Overflow menus, settings dropdowns and dialogs use a 24 dp corner radius.
+Modal bottom sheets use the same radius on their top corners.
 
 ## Interaction
 
@@ -130,10 +138,12 @@ Profile links include the author area of a post, the full Connection row, the
 direct-chat header and incoming author names in group chats. Direct chats use
 bubble alignment to identify the sender. Group author links fit their text,
 so short messages keep a compact bubble. Menus, reactions and relationship
-controls remain independent targets. Settings
-show cached notification preferences and refresh them in place. Saved theme,
-language and navigation are applied before the first frame; failed changes
-restore the last saved choice. New posts restore
+controls remain independent targets. Settings show cached notification
+preferences and refresh them in place. Saved theme, accent, language and
+navigation are applied before the first frame. Failed changes restore the last
+saved choice. Feed and chat wallpapers sit behind the post list or message
+history. The photo is blended into the theme background so cards, message
+bubbles and the composer retain their own surfaces. New posts restore
 their local draft when reopened, including audience and attachment order. The
 storage and navigation behavior is documented in
 [client-architecture.md](client-architecture.md).

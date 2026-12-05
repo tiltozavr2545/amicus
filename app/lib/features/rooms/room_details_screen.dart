@@ -11,6 +11,7 @@ import '../../shared/content_width.dart';
 import '../../shared/write_ban.dart';
 import '../../shared/file_extension.dart';
 import '../../shared/refresh_after_await.dart';
+import '../appearance/wallpaper_setting.dart';
 import '../auth/auth_providers.dart';
 import '../connections/connections_repository.dart';
 import '../connections/connections_screen.dart';
@@ -471,6 +472,12 @@ class _RoomDetailsScreenState extends ConsumerState<RoomDetailsScreen> {
                           .setRoomMuted(roomId: room.id, muted: !value),
                       l10n.failedToUpdateRoomNotificationsError,
                     ),
+            ),
+            const Divider(),
+            WallpaperSetting(
+              roomId: room.id,
+              canSetShared: room.isDirect || canManage,
+              isDirect: room.isDirect,
             ),
             const Divider(),
             ListTile(
