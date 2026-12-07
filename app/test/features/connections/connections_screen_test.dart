@@ -248,6 +248,33 @@ void main() {
     expect(find.text('New Request'), findsOneWidget);
   });
 
+  testWidgets('invitation tile is initially expanded and shows QR options', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(_FakeConnectionsRepository()));
+    await tester.pumpAndSettle();
+
+    final tileFinder = find.byType(ExpansionTile).first;
+    expect(tester.widget<ExpansionTile>(tileFinder).initiallyExpanded, isTrue);
+
+    expect(
+      find.descendant(of: tileFinder, matching: find.text('Show QR code')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: tileFinder, matching: find.text('Scan QR code')),
+      findsOneWidget,
+    );
+
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byIcon(Icons.qr_code_2),
+      ),
+      findsNothing,
+    );
+  });
+
   testWidgets('Activate with an empty code shows an error and never calls the '
       'repository', (tester) async {
     final repo = _FakeConnectionsRepository();

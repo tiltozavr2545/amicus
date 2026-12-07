@@ -99,7 +99,8 @@ snapshot leaves the name visible without badges.
 Pulling down in Connections reloads both the relationship list and incoming
 requests, including when the list is empty.
 
-The Connections toolbar opens QR display and scanning above the shell.
+The **Invite** section in Connections groups the QR actions with invite-code
+creation and entry. Both QR actions open their screens above the shell.
 The display polls the status of the visible code while the app is in the
 foreground. The scanner opens the camera only on its scan view, accepts
 Amicus QR payloads and submits one redemption at a time. Both paths refresh
@@ -139,6 +140,8 @@ Setting a shared wallpaper also clears the editor's personal override.
 Wallpaper photos come from the gallery and are resized and re-encoded as
 still PNGs before saving. The background layer keeps the app's text and
 cards readable regardless of the photo.
+Room wallpapers use the window size for their decode budget, so opening the
+keyboard can resize the chat without changing the image cache key.
 
 Startup supplies saved presentation preferences before the first frame.
 Writes serialize per preference and failed changes return to the last

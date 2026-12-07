@@ -7,10 +7,12 @@ class WallpaperBackground extends StatelessWidget {
     super.key,
     required this.image,
     required this.child,
+    this.decodeViewport,
   });
 
   final ImageProvider? image;
   final Widget child;
+  final Size? decodeViewport;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -23,7 +25,7 @@ class WallpaperBackground extends StatelessWidget {
               builder: (context, constraints) => Image(
                 image: boundedImage(
                   source,
-                  constraints.biggest,
+                  decodeViewport ?? constraints.biggest,
                   MediaQuery.devicePixelRatioOf(context),
                 ),
                 fit: BoxFit.cover,
