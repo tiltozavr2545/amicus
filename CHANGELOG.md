@@ -2890,3 +2890,11 @@ Build 82.
   Moderators can play audio attached to reports. Deleted messages no longer
   offer moderation actions, and retrying deletion avoids a duplicate notice.
   See the [console launcher instructions](console/README.md#macos-shortcut).
+
+## 0.20.1
+
+Build 83.
+
+- **Rooms:** keep chat wallpapers visible when the keyboard opens or closes.
+- **Connections:** show or scan a QR code from the **Invite** section alongside
+  the controls for creating and entering an invite code.

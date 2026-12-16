@@ -19,11 +19,12 @@ Check delivery and availability for each channel in the
 - Sign-in/sign-up and a shared layout for your profile and your Connections' profiles, with a photo gallery (up to 80) and a wall of post cards
 - Manage your gallery from the camera button and edit your name from the
   profile toolbar. The first photo in a new upload becomes your avatar.
-- Connect in person by showing or scanning a one-time QR code from the
-  **Connections** toolbar. Scanning clears pending requests between the pair.
-  Invite codes are also available. Open profiles
-  from post author blocks or Connection rows, and pull down to refresh
-  Connections and incoming requests.
+- Connect in person by showing or scanning a one-time QR code from
+  the **Invite** card on the Connections screen. Show your code for
+  a peer to scan, or scan theirs to accept. Scanning clears pending
+  requests between the pair. Open profiles from post author blocks
+  or Connection rows, and pull down to refresh Connections and
+  incoming requests.
 - Local post drafts restore text, audience and ordered attachments after
   leaving or restarting. A successful publication clears its draft unless
   you have already reopened the editor.

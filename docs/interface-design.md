@@ -43,7 +43,8 @@ Settings. Rooms use two-line previews, dates and a stronger weight for unread
 conversations. Connections keep a compact invitation
 disclosure above the people list. It
 opens automatically for an empty list, and otherwise leaves room for people.
-The toolbar's QR menu offers **Show QR code** and **Scan QR code**. Each opens a
+The **Invite** section offers **Show QR code** and **Scan QR code** alongside the
+controls for creating and entering an invite code. Each QR action opens a
 separate screen with a centered code or camera preview. The displayed code
 uses a white background in both themes for optical contrast.
 Relationship actions live in one trailing overflow menu with explicit labels.

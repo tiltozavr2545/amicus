@@ -61,6 +61,7 @@ class RoomWallpaperBackground extends ConsumerWidget {
         ? ref.watch(_wallpaperUrlProvider(path)).value
         : null;
     return WallpaperBackground(
+      decodeViewport: MediaQuery.sizeOf(context),
       image: local != null
           ? FileImage(local)
           : url != null

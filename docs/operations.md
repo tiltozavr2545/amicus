@@ -107,7 +107,7 @@ truth is Play Console and Firebase, not git.
 
 ## Release
 
-The current candidate is **0.20.0+82** in `app/pubspec.yaml`. See
+The current candidate is **0.20.1+83** in `app/pubspec.yaml`. See
 [the changelog](../CHANGELOG.md#0200) for the mobile and local console changes.
 The app deployment workflows do not apply database migrations.
 

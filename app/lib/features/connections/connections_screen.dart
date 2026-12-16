@@ -248,8 +248,6 @@ class ConnectionsScreen extends ConsumerStatefulWidget {
   ConsumerState<ConnectionsScreen> createState() => _ConnectionsScreenState();
 }
 
-enum _ConnectionQrAction { show, scan }
-
 class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
   final _codeController = TextEditingController();
 
@@ -432,28 +430,6 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
       appBar: AppBar(
         title: Text(l10n.connectionsTitle),
         actions: [
-          PopupMenuButton<_ConnectionQrAction>(
-            icon: const Icon(Icons.qr_code_2),
-            tooltip: l10n.qrConnectionsTooltip,
-            onSelected: (action) {
-              switch (action) {
-                case _ConnectionQrAction.show:
-                  _showQrCode();
-                case _ConnectionQrAction.scan:
-                  _scanQrCode();
-              }
-            },
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                value: _ConnectionQrAction.show,
-                child: Text(l10n.qrShowTitle),
-              ),
-              PopupMenuItem(
-                value: _ConnectionQrAction.scan,
-                child: Text(l10n.qrScanTitle),
-              ),
-            ],
-          ),
           IconButton(
             icon: const Icon(Icons.block),
             tooltip: l10n.blockedUsersTooltip,
@@ -589,6 +565,21 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
                                     ),
                                   )
                                 : Text(l10n.activateButton),
+                          ),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              TextButton.icon(
+                                icon: const Icon(Icons.qr_code),
+                                label: Text(l10n.qrShowTitle),
+                                onPressed: _showQrCode,
+                              ),
+                              TextButton.icon(
+                                icon: const Icon(Icons.qr_code_scanner),
+                                label: Text(l10n.qrScanTitle),
+                                onPressed: _scanQrCode,
+                              ),
+                            ],
                           ),
                         ],
                       ),
