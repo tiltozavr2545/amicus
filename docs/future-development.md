@@ -1,17 +1,42 @@
-# Deferred features
+# Future development
 
-Everything deliberately put off — not implemented yet and not planned for the
-next version. Finished work doesn't belong here — the full feature history is
-in [../CHANGELOG.md](../CHANGELOG.md), the original MVP plan is in
-[project-brief.md](project-brief.md).
+This document tracks deferred features, open product decisions, and pending
+verification. See [the changelog](../CHANGELOG.md) for completed work and
+[the project brief](project-brief.md) for the original MVP plan.
+
+## Pending verification
+
+### iOS release
+
+Verify the launcher icon, profile layout, keyboard, media playback, chat
+reconnect and push behavior on a physical iOS device using the
+[iOS build guide](ios-deployment-guide.md) and the
+[Xcode Cloud configuration](xcode-cloud-setup.md).
+
+Review the [store listing draft](review/app-store-listing-draft.md) and
+iPhone/iPad screenshots against the candidate build. Check TestFlight and
+App Store submission status in App Store Connect.
+
+### Appearance and performance
+
+- Check gallery selection and wallpaper rendering on physical Android and
+  iOS devices. Cover the feed, personal and shared direct-chat wallpapers,
+  group wallpapers, and chat wallpaper rendering as the keyboard opens
+  and closes. Gallery wallpapers are available in 0.20.0, and the keyboard
+  rendering fix is in 0.20.1.
+- Verify the updated notification silhouette on a Samsung One UI device.
+- Measure scrolling, image memory, video suspension and battery use on a
+  physical device in profile mode. See [performance.md](performance.md).
+
+The current interface is described in [interface-design.md](interface-design.md).
 
 The previous edition of this list, from before the MVP was closed, lives in
 [future-development.archive.md](future-development.archive.md) — for history
 only; some of what it lists has been done since.
 
----
+## Deferred features
 
-## GPS track upload (running/cycling routes, Strava-style)
+### GPS track upload (running/cycling routes, Strava-style)
 
 The ability to record a run/ride route with the phone's GPS or upload a ready
 track file (GPX/TCX/FIT — the formats Strava, Garmin and most sports watches
@@ -42,47 +67,20 @@ work with), and then show the route on a map in a post.
 - First iteration: only uploading a ready file, or live GPS recording during
   the activity right away?
 
-## iOS release validation
+### Appearance
 
-Before distributing the current candidate through TestFlight, verify its
-launcher icon, profile layout, keyboard, media playback, chat reconnect and push
-behavior on a physical iOS device using the [iOS build guide](ios-deployment-guide.md). Use
-the [Xcode Cloud pin](xcode-cloud-setup.md) for the UIScene runner.
+- Add a built-in wallpaper collection to the existing gallery-based feed and
+  chat pickers.
+- Consider a custom iOS launch composition as an optional design task.
 
-Store listing copy and iPhone/iPad screenshots still need review against the
-build being submitted; see [the listing draft](review/app-store-listing-draft.md).
-Check the actual submission status in App Store Connect. Repository files
-cannot establish whether a build has been approved or published.
-
-A separate custom launch composition remains an optional design task. Revisit
-export compliance if the app's encryption behavior changes; the existing
-`ITSAppUsesNonExemptEncryption=false` describes the current implementation.
-
-## Interface verification and documentation
-
-- Add a built-in wallpaper collection to the existing feed and chat pickers.
-- Check gallery selection and wallpaper rendering on physical Android and iOS
-  devices, including shared changes in a two-person chat.
-- Verify the updated notification silhouette on a Samsung One UI device. The
-  notification resource builds successfully, but Samsung rendering has not yet
-  been checked on hardware.
-- Measure scrolling, image memory, video suspension and battery use on a
-  physical device in profile mode. Automated regressions establish avoided
-  work, not a measured battery-life improvement; see [performance.md](performance.md).
-
-The current design and client behavior are recorded in
-[interface-design.md](interface-design.md) and
-[client-architecture.md](client-architecture.md); completed changes belong in
-[../CHANGELOG.md](../CHANGELOG.md).
-
-## Localizing the Amicus news account
+### Localizing the Amicus news account
 
 Right now posts from the news account (new features, digests, app news) arrive
 only in Russian. Separate content is needed for each locale (or at least for
 English): posts sent from a single account, but with the text in the
 particular user's locale.
 
-## Deep link for email confirmation
+### Deep link for email confirmation
 
 Confirmation currently opens the GitHub Pages landing page configured by
 `auth.site_url` in `supabase/config.toml`. Its source is
@@ -94,22 +92,22 @@ branch directly.
 Returning to a native app screen after confirmation remains deferred. It needs
 an agreed URL scheme/App Links/Universal Links flow and client handling.
 
-## Web version of the app
+### Web version of the app
 
 Flutter Web or a separate React/Vue frontend.
 
-## Connecting via NFC
+### Connecting via NFC
 
 As an alternative to the invite link/QR — a very distant idea, not a priority.
 
-## Full privacy policy audit and consent integration in the UI
+### Full privacy policy audit and consent integration in the UI
 
 The privacy policy and terms are static GitHub Pages documents. Sign-up has
 no dedicated consent control or persisted consent record; email verification
 is a separate authentication step. Any future consent flow needs its own
 product requirements rather than being inferred from email confirmation.
 
-## Moving from Supabase to our own server (ASP.NET Core + PostgreSQL)
+### Moving from Supabase to our own server (ASP.NET Core + PostgreSQL)
 
 Not a hypothesis but a settled matter: sooner or later the whole database will
 move from Supabase to my own personal server — just not now; it's overkill
@@ -119,10 +117,18 @@ can be rewritten on it. RLS policies are currently written as plain Postgres
 SQL — access logic won't need porting during the migration, only the
 Auth/Storage/Realtime layer.
 
-## Pull-to-refresh on more data screens
+### Pull-to-refresh on more data screens
 
-The feed, profile post lists, Rooms and Connections support pull-to-refresh.
-Extend it to other data screens where a manual reload is useful.
+Extend manual refresh to additional data screens where it is useful. The
+existing coverage includes Feed, profile post lists, Rooms and Connections.
+
+### Search messages within a chat
+
+- Add a **Search** action to the menu in direct and group chats.
+- Search the entire history of the current chat available to the user. Show
+  the author's name, the message date and an excerpt in each result.
+- On tap, load the target message if needed, jump to it and briefly highlight
+  it in the conversation.
 
 ---
 
